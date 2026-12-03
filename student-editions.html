@@ -66,7 +66,7 @@ footer {font-size:.83rem;color:var(--muted)}
       <h2 id="reader-heading"></h2>
       <a id="reader-link" target="_blank" rel="noopener">Open on AccessIM ↗</a>
     </div>
-    <iframe id="student-page" title="AccessIM student lesson" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div id="lesson-frame"></div>
     <p id="reader-help" class="note">If the lesson doesn’t display here, open it directly on AccessIM.</p>
   </section>
   <footer><span id="source-label">Curriculum from Illustrative Mathematics.</span> <a id="publisher" href="https://accessim.org/hs?a=student&amp;lang=en" target="_blank" rel="noopener">AccessIM student catalog ↗</a></footer>
@@ -84,7 +84,7 @@ const show = byId('show');
 const unitLink = byId('unit-link');
 const lessonLink = byId('lesson-link');
 const reader = byId('reader');
-const frame = byId('student-page');
+const readerSlot = byId('lesson-frame');
 const readerLink = byId('reader-link');
 const availability = byId('availability');
 const courses = {
@@ -115,7 +115,7 @@ function studentURL(path) {
 
 function resetReader() {
   reader.hidden = true;
-  frame.removeAttribute('src');
+  readerSlot.replaceChildren();
 }
 
 function updateLesson() {
@@ -163,9 +163,13 @@ show.addEventListener('click',() => {
   const title = lesson.selectedOptions[0].textContent;
   reader.hidden = false;
   byId('reader-heading').textContent = title;
-  frame.title = title;
   readerLink.href = lessonLink.href;
+  const frame = document.createElement('iframe');
+  frame.id = 'student-page';
+  frame.title = title;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.src = lessonLink.href;
+  readerSlot.replaceChildren(frame);
 });
 updateEdition();
 </script>

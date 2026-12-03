@@ -14,20 +14,17 @@ a:focus-visible { outline:3px solid #b55927; outline-offset:4px }
 .wrap { width:min(1140px,calc(100% - 40px)); margin:0 auto; padding:22px 0 24px }
 .hero { padding:clamp(23px,4.8vw,48px); border-radius:22px; background-color:var(--navy); color:white;
   background-image:radial-gradient(ellipse at 97% -10%,#23666b 0%,transparent 65%) }
-.hero-inner { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,.85fr); align-items:center; gap:clamp(18px,5vw,58px) }
+.update-banner { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; margin:0 0 12px; padding:9px 14px; border:1px solid #ead6a7; border-radius:10px; background:#fff5dd; color:#523c1d; font-size:.88rem }
+.update-banner p { margin:0 }
 .school { color:#b4eadf; font-weight:700; font-size:.9rem; margin:0 0 9px }
 h1,h2,h3,p { overflow-wrap:break-word }
 h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-spacing:-.045em }
-.intro { margin:15px 0 22px; max-width:36rem; color:#e0edf0; font-size:clamp(1rem,1.75vw,1.16rem) }
+.intro { margin:15px 0 22px; max-width:43rem; color:#e0edf0; font-size:clamp(1rem,1.75vw,1.16rem) }
 .button { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:8px 14px; border-radius:9px; font-weight:700; text-decoration:none }
 .primary { background:#d0f5e9; color:#143e3a }
 .primary:hover { background:white }
-.feature { background:#f0fbf8; color:var(--ink); padding:22px; border-radius:14px }
-.feature h2 { margin:0; color:#12483f; font:700 1.42rem/1.2 Georgia,serif }
-.feature p { color:#395667; margin:8px 0 12px; font-size:.9rem }
-.feature a { font-weight:700; display:inline-block; padding:5px 0 }
 .section-heading { margin:24px 0 10px; font-size:1.17rem }
-.shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.shortcuts { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px }
 .shortcut { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:13px 12px; background:white; border:1px solid var(--line);
   border-radius:11px; min-height:50px; text-decoration:none; font-size:.92rem; font-weight:700; color:var(--ink) }
 .shortcut:hover { border-color:#55978b; color:var(--teal); background:#f6fcfa }
@@ -49,9 +46,8 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .clock { display:block; margin:1px 0 9px; font-weight:750; font-size:clamp(1.55rem,4vw,2.3rem); font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1.15 }
 .clock:empty { display:none }
 @media(max-width:760px) {
-  .hero-inner { grid-template-columns:1fr; gap:17px }
-  .feature { padding:16px }
   .shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .shortcut:last-child { grid-column:1/-1 }
 }
 @media(max-width:550px) {
   .wrap { width:calc(100% - 24px); padding:12px 0 15px }
@@ -63,20 +59,15 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 </head>
 <body>
 <main class="wrap">
+  <div class="update-banner" role="note" aria-label="Website update notice">
+    <strong>Website updates in progress</strong>
+    <p>You can still use the links below while we refresh the Math Resource Center.</p>
+  </div>
   <section class="hero" aria-labelledby="page-title">
-    <div class="hero-inner">
-      <div>
-        <p class="school">Brooklyn Nexus High School</p>
-        <h1 id="page-title">Math Resource Center</h1>
-        <p class="intro">Illustrative Mathematics lessons, course guides, and school resources for students, families, and educators.</p>
-        <a class="button primary" href="https://www.k478.org/Math" target="_blank" rel="noopener">Browse math curriculum <span aria-hidden="true">↗</span></a>
-      </div>
-      <aside class="feature" aria-labelledby="data-title">
-        <h2 id="data-title">K478 by the Numbers</h2>
-        <p>Explore schoolwide attendance, chronic absenteeism, and how Brooklyn Nexus compares with Brooklyn and NYC.</p>
-        <a href="https://admnyc.github.io/k478-by-the-numbers/" target="_blank" rel="noopener">View school data <span aria-hidden="true">↗</span></a>
-      </aside>
-    </div>
+    <p class="school">Brooklyn Nexus High School</p>
+    <h1 id="page-title">Math Resource Center</h1>
+    <p class="intro">Find Illustrative Mathematics lessons and course guides for Algebra 1, Geometry, and Algebra 2, along with resources for families and educators.</p>
+    <a class="button primary" href="https://www.k478.org/Math" target="_blank" rel="noopener">Browse math curriculum <span aria-hidden="true">↗</span></a>
   </section>
 
   <section aria-labelledby="quick-title">
@@ -86,6 +77,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
       <a class="shortcut" href="https://www.k478.org/Syllabus" target="_blank" rel="noopener">Syllabus <span class="arrow" aria-hidden="true">↗</span></a>
       <a class="shortcut" href="https://www.k478.org/family-support" target="_blank" rel="noopener">Family Support <span class="arrow" aria-hidden="true">↗</span></a>
       <a class="shortcut" href="https://www.k478.org/connection" target="_blank" rel="noopener">Math Newsletter <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="shortcut" href="https://admnyc.github.io/k478-by-the-numbers/" target="_blank" rel="noopener">K478 by the Numbers <span class="arrow" aria-hidden="true">↗</span></a>
     </nav>
   </section>
 

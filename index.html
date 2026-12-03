@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K478 by the Numbers | Attendance</title>
+</head>
+<body>
+<style>
+#k478-attendance {font:16px/1.5 system-ui,sans-serif;color:#17263a;background:#f5f8fb;border:1px solid #d4e1eb;border-radius:20px;padding:clamp(14px,3vw,34px);max-width:1080px;margin:16px auto}
+#k478-attendance * {box-sizing:border-box}
+#k478-attendance h1 {font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.04em;margin:.1em 0 .24em}
+#k478-attendance header p, #k478-attendance .metrics p {margin:0}
+#k478-attendance .dept {color:#075d64;font-size:.84rem;font-weight:750}
+#k478-attendance .sub, #k478-attendance .note {color:#405772}
+#k478-attendance .metrics, #k478-attendance .panels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+#k478-attendance .metric, #k478-attendance .chart {background:#fff;border:1px solid #d4e1eb;border-radius:13px;padding:clamp(12px,2.1vw,23px);min-width:0}
+#k478-attendance .metric strong {display:block;font-size:clamp(21px,4vw,31px);line-height:1.15;margin:.23rem 0;font-variant-numeric:tabular-nums}
+#k478-attendance h2 {font-size:1.18rem;margin:0 0 .75rem}
+#k478-attendance h3 {font-size:.89rem;margin:.75rem 0 .35rem}
+#k478-attendance .controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:38px}
+#k478-attendance button, #k478-attendance select {background:white;color:#173958;border:1px solid #b3c6d6;border-radius:8px;padding:6px 11px;font:inherit;font-weight:650}
+#k478-attendance button, #k478-attendance summary {cursor:pointer}
+#k478-attendance [aria-pressed=true] {background:#173958;color:white;border-color:#173958}
+#k478-attendance :is(button,select,summary,a):focus-visible {outline:3px solid #14878b;outline-offset:3px}
+#k478-attendance .graph {display:grid;grid-template-columns:34px 1fr;--plot-height:150px;margin:.9rem 0 .7rem}
+#k478-attendance .axis {height:var(--plot-height);display:flex;flex-direction:column;justify-content:space-between;transform:translateY(-7px);font-size:.66rem;color:#405772}
+#k478-attendance .bars {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;gap:4px;text-align:center;isolation:isolate}
+#k478-attendance .bars::before {content:"";position:absolute;inset:0 0 auto;height:var(--plot-height);border-block:1px solid #cbd8e3;background:linear-gradient(to bottom,transparent calc(50% - .5px),#dce5ed calc(50% - .5px),#dce5ed calc(50% + .5px),transparent calc(50% + .5px));z-index:-1}
+#k478-attendance .plot {height:var(--plot-height);position:relative;display:flex;align-items:flex-end;justify-content:center}
+#k478-attendance .fill {position:relative;background:#087781;border-radius:5px 5px 0 0;width:65%;max-width:68px;min-height:1px}
+#k478-attendance .fill.borough {background:#ac531f}
+#k478-attendance .fill.city {background:#52719a}
+#k478-attendance .number {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(.66rem,1.4vw,.82rem);font-weight:750;font-variant-numeric:tabular-nums}
+#k478-attendance .missing {font-size:.68rem;color:#405772;padding-bottom:3px}
+#k478-attendance .bar-label {display:block;font-size:.72rem;line-height:1.25;padding-top:.45rem}
+#k478-attendance .note, #k478-attendance .source {font-size:.81rem}
+#k478-attendance .interpretation {background:#edf5f8;border-left:3px solid #087781;border-radius:0 8px 8px 0;padding:10px 12px;margin:12px 0}
+#k478-attendance .interpretation h3 {margin:0 0 4px}
+#k478-attendance .interpretation p {margin:0;font-size:.86rem}
+#k478-attendance .interpretation p + p {margin-top:.45rem}
+#k478-attendance .source {margin-bottom:0}
+#k478-attendance a {color:#075d64}
+#k478-attendance summary {font-weight:650;font-size:.86rem}
+#k478-attendance .table-wrap {overflow-x:auto}
+#k478-attendance table {border-collapse:collapse;width:100%;font-size:.75rem;margin-top:.55rem;font-variant-numeric:tabular-nums}
+#k478-attendance th, #k478-attendance td {padding:.3rem .2rem;text-align:right;border-bottom:1px solid #e2e9ef}
+#k478-attendance th:first-child {text-align:left}
+@media(max-width:740px) {#k478-attendance .panels {grid-template-columns:1fr}}
+@media(max-width:370px) {#k478-attendance .metrics {grid-template-columns:1fr}}
+</style>
+<main id="k478-attendance">
+  <header>
+    <p class="dept">Mathematics Department</p>
+    <h1>K478 by the Numbers</h1>
+    <p class="sub">Brooklyn Nexus High School · 14K478</p>
+  </header>
+  <div class="metrics">
+    <div class="metric">
+      <p>Audited enrollment</p>
+      <strong>458 students</strong>
+      <p class="note">2025–26 · Latest audited count verified</p>
+      <p class="source"><a href="https://infohub.nyced.org/reports/students-and-schools/school-quality/information-and-data-overview" target="_blank" rel="noopener">NYCPS Demographic Snapshot</a></p>
+    </div>
+    <div class="metric">
+      <p>Daily attendance rank</p>
+      <strong>1,472 of 1,598</strong>
+      <p class="note">Dec. 2, 2026 · All reporting schools across grade levels. The report listed 1,612 schools, including 14 without a numeric rate.</p>
+    </div>
+  </div>
+  <div class="panels">
+    <section class="chart" aria-labelledby="k478-attendance-title">
+      <h2 id="k478-attendance-title">Attendance</h2>
+      <div class="controls" role="group" aria-label="Attendance view">
+        <button type="button" data-view="daily" aria-pressed="true">Daily</button>
+        <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
+      </div>
+      <div aria-live="polite">
+        <h3 id="k478-chart-title"></h3>
+        <div class="graph">
+          <div class="axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <div id="k478-bars" class="bars"></div>
+        </div>
+        <div class="interpretation">
+          <h3>Attendance interpretation</h3>
+          <p id="k478-note"></p>
+          <p id="k478-headcount-note" class="note" hidden></p>
+        </div>
+      </div>
+      <p class="source"><a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS daily attendance report</a> · Preliminary as of 4 p.m. Eastern</p>
+    </section>
+    <section class="chart" aria-labelledby="k478-absence-title">
+      <h2 id="k478-absence-title">Chronic absenteeism</h2>
+      <div class="controls">
+        <label for="k478-year">School year</label>
+        <select id="k478-year"></select>
+      </div>
+      <div aria-live="polite">
+        <h3>Grades 9–12 · Year-end</h3>
+        <div class="graph">
+          <div class="axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <div id="k478-absence-bars" class="bars"></div>
+        </div>
+        <div class="interpretation">
+          <h3>Chronic absenteeism interpretation</h3>
+          <p id="k478-gap"></p>
+          <p id="k478-absence-change" class="note"></p>
+        </div>
+      </div>
+      <details>
+        <summary>Compare all available years</summary>
+        <div class="table-wrap">
+          <table aria-label="Year-end chronic absenteeism by school year">
+            <thead><tr><th scope="col">Year</th><th scope="col">K478</th><th scope="col">Brooklyn</th><th scope="col">NYCPS</th></tr></thead>
+            <tbody id="k478-history"></tbody>
+          </table>
+        </div>
+      </details>
+      <p class="source"><a href="https://infohub.nyced.org/reports/students-and-schools/school-quality/information-and-data-overview/end-of-year-attendance-and-chronic-absenteeism-data" target="_blank" rel="noopener">NYCPS year-end attendance data</a> · Missed at least 10% of enrolled days</p>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const source = [{
+    date: '2026-12-02', school: 76.66, city: 89.97, rank: 1472, reportingSchools: 1598
+  }];
+  const auditedEnrollment = { year: '2025–26', count: 458 };
+  const absence = {"borough": {"2018-19": 34.2, "2019-20": 32.6, "2020-21": 38.7, "2021-22": 47.1, "2022-23": 39.8, "2023-24": 38.6, "2024-25": 38.1}, "citywide": {"2018-19": 33.8, "2019-20": 31.9, "2020-21": 36.8, "2021-22": 45.5, "2022-23": 38.4, "2023-24": 37.7, "2024-25": 36.6}, "school": {"2018-19": 43.6, "2019-20": 45.0, "2020-21": 39.2, "2021-22": 55.0, "2022-23": 51.1, "2023-24": 37.0, "2024-25": 35.6}};
+  const root = document.getElementById('k478-attendance');
+  const find = selector => root.querySelector(selector);
+  const buttons = [...root.querySelectorAll('button[data-view]')];
+  const title = find('#k478-chart-title');
+  const bars = find('#k478-bars');
+  const note = find('#k478-note');
+  const headcountNote = find('#k478-headcount-note');
+  const years = find('#k478-year');
+  const absenceBars = find('#k478-absence-bars');
+  const gap = find('#k478-gap');
+  const absenceChange = find('#k478-absence-change');
+  const days = new Map(source.map(row => [row.date, row]));
+  const parseDate = date => new Date(date + 'T00:00:00Z');
+  const formatDate = (date, options) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
+  const percent = (value, decimals = 2) => value.toFixed(decimals) + '%';
+  const wholeNumber = new Intl.NumberFormat('en-US');
+  const schoolYear = year => year.replace('-', '–');
+  const availableYears = Object.keys(absence.school).sort();
+
+  function compareRate(rate, benchmark, label, decimals) {
+    const difference = Number((rate - benchmark).toFixed(decimals));
+    if (difference === 0) return 'equal to the ' + label + ' rate';
+    const amount = Math.abs(difference);
+    return amount.toFixed(decimals) + ' percentage ' + (amount === 1 ? 'point' : 'points')
+      + (difference > 0 ? ' above ' : ' below ') + 'the ' + label + ' rate';
+  }
+  const latest = source.filter(row => Number.isFinite(row.school)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function addBar(container, label, value, color = '', decimals = 2) {
+    const bar = element('div');
+    const plot = element('div', 'plot');
+    if (Number.isFinite(value)) {
+      const fill = element('div', 'fill ' + color);
+      fill.style.height = percent(value);
+      fill.append(element('span', 'number', percent(value, decimals)));
+      plot.append(fill);
+    } else {
+      plot.append(element('span', 'missing', 'No data'));
+    }
+    bar.append(plot, element('span', 'bar-label', label));
+    container.append(bar);
+  }
+
+  function renderAttendance(view) {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    bars.replaceChildren();
+    headcountNote.hidden = true;
+    if (!latest) {
+      title.textContent = 'Attendance data unavailable';
+      note.textContent = 'A verified public snapshot will appear here when available.';
+      return;
+    }
+    if (view === 'daily') {
+      title.textContent = formatDate(parseDate(latest.date), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      addBar(bars, 'Brooklyn Nexus', latest.school);
+      addBar(bars, 'NYC Public Schools', latest.city, 'city');
+      note.textContent = 'At 4 p.m. Eastern, Brooklyn Nexus reported ' + percent(latest.school) + ' attendance';
+      if (Number.isFinite(latest.city)) {
+        note.textContent += ', ' + compareRate(latest.school, latest.city, 'citywide', 2)
+          + ' of ' + percent(latest.city);
+      }
+      note.textContent += '.';
+      if (Number.isInteger(latest.rank) && Number.isInteger(latest.reportingSchools)) {
+        note.textContent += ' We ranked ' + wholeNumber.format(latest.rank) + ' out of '
+          + wholeNumber.format(latest.reportingSchools) + ' reporting schools.';
+      }
+      const estimate = Math.round(auditedEnrollment.count * latest.school / 100);
+      headcountNote.textContent = 'Applying that rate to the ' + auditedEnrollment.year
+        + ' audited enrollment of ' + wholeNumber.format(auditedEnrollment.count) + ' gives about '
+        + wholeNumber.format(estimate) + ' students as an illustration. The daily report gives a percentage and leaves the actual current register and present count unverified.';
+      headcountNote.hidden = false;
+      return;
+    }
+    const monday = parseDate(latest.date);
+    monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+    title.textContent = 'Week of ' + formatDate(monday, { month: 'long', day: 'numeric', year: 'numeric' });
+    const rates = [];
+    for (let offset = 0; offset < 5; offset++) {
+      const date = new Date(monday);
+      date.setUTCDate(date.getUTCDate() + offset);
+      const rate = days.get(date.toISOString().slice(0, 10))?.school;
+      addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate);
+      if (Number.isFinite(rate)) rates.push(rate);
+    }
+    const coverage = rates.length + ' of 5 weekdays have a verified snapshot in this preview.';
+    note.textContent = rates.length < 2 ? coverage + ' A weekly average needs more than one day.'
+      : coverage + ' Average of available daily rates ' + percent(rates.reduce((sum, rate) => sum + rate, 0) / rates.length) + '.';
+  }
+
+  const comparisons = [
+    ['Brooklyn Nexus', 'school', ''],
+    ['Brooklyn', 'borough', 'borough'],
+    ['NYC Public Schools', 'citywide', 'city']
+  ];
+
+  function renderAbsence(year) {
+    absenceBars.replaceChildren();
+    for (const [label, key, color] of comparisons) addBar(absenceBars, label, absence[key][year], color, 1);
+    const rate = absence.school[year];
+    gap.textContent = 'Brooklyn Nexus ended ' + schoolYear(year) + ' at ' + percent(rate, 1) + ', '
+      + compareRate(rate, absence.borough[year], 'Brooklyn', 1) + ' of ' + percent(absence.borough[year], 1)
+      + ' and ' + compareRate(rate, absence.citywide[year], 'citywide', 1) + ' of '
+      + percent(absence.citywide[year], 1) + '.';
+    const previousYear = availableYears[availableYears.indexOf(year) - 1];
+    absenceChange.textContent = previousYear ? 'The school rate was '
+      + compareRate(rate, absence.school[previousYear], schoolYear(previousYear) + ' school', 1)
+      + ' of ' + percent(absence.school[previousYear], 1) + '.'
+      : 'This is the earliest year in the public series shown here.';
+  }
+
+  for (const year of [...availableYears].reverse()) {
+    const option = element('option', '', schoolYear(year));
+    option.value = year;
+    years.append(option);
+    const row = element('tr');
+    const label = element('th', '', option.textContent);
+    label.scope = 'row';
+    row.append(label);
+    for (const [, key] of comparisons) row.append(element('td', '', percent(absence[key][year], 1)));
+    find('#k478-history').append(row);
+  }
+  years.addEventListener('change', () => renderAbsence(years.value));
+  for (const button of buttons) button.addEventListener('click', () => renderAttendance(button.dataset.view));
+  renderAttendance('daily');
+  renderAbsence(years.value);
+})();
+</script>
+</body>
+</html>

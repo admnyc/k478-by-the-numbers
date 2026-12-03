@@ -33,7 +33,9 @@ button,.button {cursor:pointer;display:inline-flex;align-items:center;justify-co
 .unavailable {padding:10px 12px;border-radius:8px;background:#fff5dd;color:#523c1d}
 .reader-head {justify-content:space-between;margin-bottom:12px}
 .reader-head h2 {margin:0;font-size:1.12rem;line-height:1.3}
-iframe {display:block;width:100%;height:clamp(480px,78vh,860px);border:1px solid var(--border);border-radius:9px;background:white}
+.reader-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.reader-tools select {width:auto;max-width:100%;min-height:36px;font-size:.89rem}
+iframe {display:block;width:100%;height:calc(clamp(480px,78vh,860px) / var(--reader-scale,1));border:1px solid var(--border);border-radius:9px;background:white}
 footer {font-size:.83rem;color:var(--muted)}
 [hidden] {display:none!important}
 @media(max-width:780px) {.controls {grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -64,7 +66,10 @@ footer {font-size:.83rem;color:var(--muted)}
   <section class="panel" id="reader" aria-labelledby="reader-heading" hidden>
     <div class="reader-head">
       <h2 id="reader-heading"></h2>
-      <a id="reader-link" target="_blank" rel="noopener">Open on AccessIM ↗</a>
+      <div class="reader-tools">
+        <select id="lesson-sections" aria-label="Lesson sections"></select>
+        <a id="reader-link" target="_blank" rel="noopener">Open on AccessIM ↗</a>
+      </div>
     </div>
     <div id="lesson-frame"></div>
     <p id="reader-help" class="note">If the lesson doesn’t display here, open it directly on AccessIM.</p>
@@ -85,6 +90,7 @@ const unitLink = byId('unit-link');
 const lessonLink = byId('lesson-link');
 const reader = byId('reader');
 const readerSlot = byId('lesson-frame');
+const sections = byId('lesson-sections');
 const readerLink = byId('reader-link');
 const availability = byId('availability');
 const courses = {
@@ -93,8 +99,8 @@ const courses = {
   geometry: ['Geometry','Geometría']
 };
 const labels = {
-  en:{back:'← Math Resource Center', heading:'Student Editions', intro:'Find public Illustrative Mathematics lessons on AccessIM.', course:'Course', language:'Language', unit:'Unit', lesson:'Lesson', unavailable:'AccessIM does not list a public Spanish student edition for this course. Choose English to see its lessons.', select:'Select a lesson', show:'Show lesson', unitLink:'Open unit on AccessIM', lessonLink:'Open lesson on AccessIM', readerLink:'Open on AccessIM ↗', help:'If the lesson doesn’t display here, open it directly on AccessIM.', source:'Curriculum from Illustrative Mathematics.', catalog:'AccessIM student catalog ↗'},
-  es:{back:'← Centro de recursos de matemáticas', heading:'Ediciones para estudiantes', intro:'Encuentra lecciones públicas de Illustrative Mathematics en AccessIM.', course:'Curso', language:'Idioma', unit:'Unidad', lesson:'Lección', unavailable:'AccessIM no ofrece una edición pública en español para este curso. Selecciona English para ver sus lecciones.', select:'Selecciona una lección', show:'Ver lección', unitLink:'Abrir unidad en AccessIM', lessonLink:'Abrir lección en AccessIM', readerLink:'Abrir en AccessIM ↗', help:'Si la lección no aparece aquí, ábrela directamente en AccessIM.', source:'Currículo de Illustrative Mathematics.', catalog:'Catálogo para estudiantes de AccessIM ↗'}
+  en:{back:'← Math Resource Center', heading:'Student Editions', intro:'Find public Illustrative Mathematics lessons on AccessIM.', course:'Course', language:'Language', unit:'Unit', lesson:'Lesson', unavailable:'AccessIM does not list a public Spanish student edition for this course. Choose English to see its lessons.', select:'Select a lesson', show:'Show lesson', unitLink:'Open unit on AccessIM', lessonLink:'Open lesson on AccessIM', readerLink:'Open on AccessIM ↗', help:'If the lesson doesn’t display here, open it directly on AccessIM.', sections:'Lesson sections', start:'Lesson start', activities:'Warm-up and activities', summary:'Student lesson summary', glossary:'Glossary', practice:'Practice', source:'Curriculum from Illustrative Mathematics.', catalog:'AccessIM student catalog ↗'},
+  es:{back:'← Centro de recursos de matemáticas', heading:'Ediciones para estudiantes', intro:'Encuentra lecciones públicas de Illustrative Mathematics en AccessIM.', course:'Curso', language:'Idioma', unit:'Unidad', lesson:'Lección', unavailable:'AccessIM no ofrece una edición pública en español para este curso. Selecciona English para ver sus lecciones.', select:'Selecciona una lección', show:'Ver lección', unitLink:'Abrir unidad en AccessIM', lessonLink:'Abrir lección en AccessIM', readerLink:'Abrir en AccessIM ↗', help:'Si la lección no aparece aquí, ábrela directamente en AccessIM.', sections:'Partes de la lección', start:'Inicio de la lección', activities:'Calentamiento y actividades', summary:'Resumen de la lección', glossary:'Glosario', practice:'Práctica', source:'Currículo de Illustrative Mathematics.', catalog:'Catálogo para estudiantes de AccessIM ↗'}
 };
 let selectedUnits;
 let selectedUnit;
@@ -111,6 +117,18 @@ function studentURL(path) {
   url.searchParams.set('a','student');
   url.searchParams.set('lang',language.value);
   return url.href;
+}
+
+function fitReader() {
+  const frame = readerSlot.firstElementChild;
+  const availableWidth = readerSlot.clientWidth;
+  if (!frame || !availableWidth) return;
+  // AccessIM switches to a single-column lesson below a 769px viewport.
+  const viewportWidth = Math.min(availableWidth, 767);
+  const scale = availableWidth / viewportWidth;
+  frame.style.width = viewportWidth + 'px';
+  frame.style.zoom = scale;
+  frame.style.setProperty('--reader-scale', scale);
 }
 
 function resetReader() {
@@ -145,6 +163,8 @@ function updateEdition(keepSelection = false) {
   const translated = {back:t.back,'page-heading':t.heading,intro:t.intro,'course-label':t.course,'language-label':t.language,'unit-label':t.unit,'lesson-label':t.lesson,show:t.show,'unit-link':t.unitLink,'lesson-link':t.lessonLink,'reader-link':t.readerLink,'reader-help':t.help,'source-label':t.source,publisher:t.catalog};
   for (const [id,value] of Object.entries(translated)) byId(id).textContent = value;
   byId('publisher').href = studentURL('/hs');
+  sections.setAttribute('aria-label', t.sections);
+  options(sections,[['',t.sections],['start',t.start],['activity-1',t.activities],['student-lesson-summary',t.summary],['glossary',t.glossary],['practice',t.practice]],'');
   options(course,Object.entries(courses).map(([key,names]) => [key,names[Number(language.value === 'es')]]),previousCourse);
   selectedUnits = catalog[language.value][course.value];
   availability.hidden = Boolean(selectedUnits);
@@ -170,7 +190,20 @@ show.addEventListener('click',() => {
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.src = lessonLink.href;
   readerSlot.replaceChildren(frame);
+  sections.value = '';
+  fitReader();
 });
+sections.addEventListener('change',() => {
+  const frame = readerSlot.firstElementChild;
+  const destination = sections.value;
+  if (!frame || !destination) return;
+  const url = new URL(lessonLink.href);
+  if (destination === 'practice') url.pathname += '/practice';
+  else if (destination !== 'start') url.hash = destination;
+  frame.src = url.href;
+  sections.value = '';
+});
+new ResizeObserver(fitReader).observe(readerSlot);
 updateEdition();
 </script>
 </body>

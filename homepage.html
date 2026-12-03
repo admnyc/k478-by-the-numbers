@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Brooklyn Nexus High School's Math Resource Center. Find curriculum, family resources, school dates, and K478 by the Numbers.">
+<title>Math Resource Center | Brooklyn Nexus High School</title>
+<style>
+:root { color-scheme:light; --ink:#13283a; --muted:#40586a; --line:#dae6e8; --paper:#f3f7f6; --navy:#102c41; --teal:#00645c }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 Arial, sans-serif }
+a { color:var(--teal); text-decoration-thickness:1px; text-underline-offset:3px }
+a:focus-visible { outline:3px solid #b55927; outline-offset:4px }
+.wrap { width:min(1140px,calc(100% - 40px)); margin:0 auto; padding:22px 0 24px }
+.hero { padding:clamp(23px,4.8vw,48px); border-radius:22px; background-color:var(--navy); color:white;
+  background-image:radial-gradient(ellipse at 97% -10%,#23666b 0%,transparent 65%) }
+.hero-inner { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(240px,.85fr); align-items:center; gap:clamp(18px,5vw,58px) }
+.school { color:#b4eadf; font-weight:700; font-size:.9rem; margin:0 0 9px }
+h1,h2,h3,p { overflow-wrap:break-word }
+h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-spacing:-.045em }
+.intro { margin:15px 0 22px; max-width:36rem; color:#e0edf0; font-size:clamp(1rem,1.75vw,1.16rem) }
+.button { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:8px 14px; border-radius:9px; font-weight:700; text-decoration:none }
+.primary { background:#d0f5e9; color:#143e3a }
+.primary:hover { background:white }
+.feature { background:#f0fbf8; color:var(--ink); padding:22px; border-radius:14px }
+.feature h2 { margin:0; color:#12483f; font:700 1.42rem/1.2 Georgia,serif }
+.feature p { color:#395667; margin:8px 0 12px; font-size:.9rem }
+.feature a { font-weight:700; display:inline-block; padding:5px 0 }
+.section-heading { margin:24px 0 10px; font-size:1.17rem }
+.shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.shortcut { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:13px 12px; background:white; border:1px solid var(--line);
+  border-radius:11px; min-height:50px; text-decoration:none; font-size:.92rem; font-weight:700; color:var(--ink) }
+.shortcut:hover { border-color:#55978b; color:var(--teal); background:#f6fcfa }
+.arrow { color:var(--teal); flex:none }
+.info { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(235px,1fr); gap:14px; margin-top:17px }
+.card { background:white; border:1px solid var(--line); border-radius:15px; padding:clamp(15px,2.4vw,23px); min-width:0 }
+.card h2 { margin:0; font-size:1.08rem }
+.card-head { display:flex; gap:8px 16px; flex-wrap:wrap; align-items:baseline; justify-content:space-between; margin-bottom:9px }
+.card-head a,.schedule-link { font-weight:700; font-size:.86rem }
+.dates { list-style:none; margin:0; padding:0 }
+.dates li { display:grid; grid-template-columns:95px minmax(0,1fr); gap:10px; align-items:baseline; border-top:1px solid #e4eeec; padding:8px 0 }
+.dates li[hidden] { display:none }
+.dates li:last-child { padding-bottom:0 }
+.dates .date { color:var(--teal); font-weight:700; font-size:.83rem }
+.dates strong { font-size:.92rem }
+.dates small { display:block; color:var(--muted); font-size:.78rem }
+.schedule { background:#e8f6f2; border-color:#c4e5da }
+.clock-date { margin:10px 0 0; color:var(--muted); font-size:.88rem }
+.clock { display:block; margin:1px 0 9px; font-weight:750; font-size:clamp(1.55rem,4vw,2.3rem); font-variant-numeric:tabular-nums; letter-spacing:-.04em; line-height:1.15 }
+.clock:empty { display:none }
+@media(max-width:760px) {
+  .hero-inner { grid-template-columns:1fr; gap:17px }
+  .feature { padding:16px }
+  .shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:550px) {
+  .wrap { width:calc(100% - 24px); padding:12px 0 15px }
+  .hero { border-radius:16px }
+  .info { grid-template-columns:1fr }
+  .section-heading { margin-top:18px }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div class="hero-inner">
+      <div>
+        <p class="school">Brooklyn Nexus High School</p>
+        <h1 id="page-title">Math Resource Center</h1>
+        <p class="intro">Illustrative Mathematics lessons, course guides, and school resources for students, families, and educators.</p>
+        <a class="button primary" href="https://www.k478.org/Math" target="_blank" rel="noopener">Browse math curriculum <span aria-hidden="true">↗</span></a>
+      </div>
+      <aside class="feature" aria-labelledby="data-title">
+        <h2 id="data-title">K478 by the Numbers</h2>
+        <p>Explore schoolwide attendance, chronic absenteeism, and how Brooklyn Nexus compares with Brooklyn and NYC.</p>
+        <a href="https://admnyc.github.io/k478-by-the-numbers/" target="_blank" rel="noopener">View school data <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="quick-title">
+    <h2 class="section-heading" id="quick-title">Quick links</h2>
+    <nav class="shortcuts" aria-label="Math resource quick links">
+      <a class="shortcut" href="https://www.k478.org/scope-sequence" target="_blank" rel="noopener">Scope &amp; Sequence <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="shortcut" href="https://www.k478.org/Syllabus" target="_blank" rel="noopener">Syllabus <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="shortcut" href="https://www.k478.org/family-support" target="_blank" rel="noopener">Family Support <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="shortcut" href="https://www.k478.org/connection" target="_blank" rel="noopener">Math Newsletter <span class="arrow" aria-hidden="true">↗</span></a>
+    </nav>
+  </section>
+
+  <div class="info">
+    <section class="card" aria-labelledby="dates-title">
+      <div class="card-head">
+        <h2 id="dates-title">Upcoming dates</h2>
+        <a href="https://www.schools.nyc.gov/calendar/2026-2027-school-year-calendar" target="_blank" rel="noopener">Full NYCPS calendar <span aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="dates" id="dates">
+        <li data-through="2027-01-01"><span class="date">Dec 24 – Jan 1</span><span><strong>Winter Recess</strong><small>Schools closed</small></span></li>
+        <li data-through="2027-01-18"><time class="date" datetime="2027-01-18">Jan 18</time><span><strong>Martin Luther King Jr. Day</strong><small>Schools closed</small></span></li>
+        <li data-through="2027-01-29"><span class="date">Jan 26–29</span><span><strong>Regents Exams</strong><small>Regents administration</small></span></li>
+      </ul>
+      <p id="dates-empty" hidden>See the NYCPS calendar for upcoming dates.</p>
+    </section>
+    <section class="card schedule" aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Clock and bell schedule</h2>
+      <p class="clock-date" id="local-date"></p>
+      <time class="clock" id="local-clock"></time>
+      <a class="schedule-link" href="https://www.k478.org/bell" target="_blank" rel="noopener">Live Bell Schedule <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<script>
+const zone = 'America/New_York';
+const dateFormat = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'long', month:'long', day:'numeric'});
+const timeFormat = new Intl.DateTimeFormat('en-US', {timeZone:zone, hour:'numeric', minute:'2-digit', timeZoneName:'short'});
+const dayFormat = new Intl.DateTimeFormat('en-CA', {timeZone:zone, year:'numeric', month:'2-digit', day:'2-digit'});
+const clock = document.getElementById('local-clock');
+const dateDisplay = document.getElementById('local-date');
+const events = [...document.querySelectorAll('#dates [data-through]')];
+const emptyDates = document.getElementById('dates-empty');
+
+function updateSchoolTime() {
+  const now = new Date();
+  dateDisplay.textContent = dateFormat.format(now);
+  clock.textContent = timeFormat.format(now);
+  clock.dateTime = now.toISOString();
+  const parts = Object.fromEntries(dayFormat.formatToParts(now).map(part => [part.type,part.value]));
+  const today = [parts.year,parts.month,parts.day].join('-');
+  for (const event of events) event.hidden = event.dataset.through < today;
+  emptyDates.hidden = events.some(event => !event.hidden);
+}
+updateSchoolTime();
+setInterval(updateSchoolTime, 15000);
+</script>
+</body>
+</html>

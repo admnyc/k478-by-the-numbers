@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Brooklyn Nexus High School's Math Resource Center. Find curriculum, family resources, school dates, and K478 by the Numbers.">
 <title>Math Resource Center | Brooklyn Nexus High School</title>
+<script>
+if (new URLSearchParams(location.search).get("view") === "statistics") {
+  document.documentElement.classList.add("statistics-embed");
+  document.title = "K478 by the Numbers";
+}
+</script>
 <style>
 :root { color-scheme:light; --ink:#13283a; --muted:#40586a; --line:#dae6e8; --paper:#f3f7f6; --navy:#102c41; --teal:#00645c }
 * { box-sizing:border-box }
@@ -33,6 +39,10 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .card { background:white; border:1px solid var(--line); border-radius:15px; padding:clamp(15px,2.4vw,23px); min-width:0 }
 .card h2 { margin:0; font-size:1.08rem }
 .statistics { margin-top:17px }
+.statistics-embed body { background:transparent }
+.statistics-embed .wrap { width:100%; padding:0 }
+.statistics-embed .wrap > :not(.statistics) { display:none }
+.statistics-embed .statistics { margin:0 }
 .statistics .card-head { margin-bottom:13px }
 .statistics h2 { font-size:1.25rem }
 .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 }
@@ -85,18 +95,18 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
     <dl class="metrics">
       <div class="metric">
         <dt>Daily attendance</dt>
-        <dd class="metric-value">76.66%</dd>
-        <dd class="metric-detail">Dec. 2, 2026 · Preliminary<br>NYCPS comparison 89.97%</dd>
+        <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
+        <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
       </div>
       <div class="metric">
         <dt>Chronic absenteeism</dt>
         <dd class="metric-value">35.6%</dd>
-        <dd class="metric-detail">2024–25 school year<br>37.0% in 2023–24</dd>
+        <dd class="metric-detail">2024–25 year-end · <time datetime="2025-06">June 2025</time><br>37.0% in 2023–24</dd>
       </div>
       <div class="metric">
         <dt>Student enrollment</dt>
         <dd class="metric-value">458</dd>
-        <dd class="metric-detail">2025–26 audited enrollment</dd>
+        <dd class="metric-detail">As of <time datetime="2025-10-31">Oct. 31, 2025</time><br>2025–26 audited enrollment</dd>
       </div>
     </dl>
   </section>
@@ -153,8 +163,35 @@ function updateSchoolTime() {
   for (const event of events) event.hidden = event.dataset.through < today;
   emptyDates.hidden = events.some(event => !event.hidden);
 }
-updateSchoolTime();
-setInterval(updateSchoolTime, 15000);
+async function updateDailyAttendance() {
+  try {
+    const response = await fetch('./index.html', {cache:'no-cache'});
+    if (!response.ok) return;
+    const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const data = dashboard.getElementById('k478-daily-data');
+    if (!data) return;
+    const reportDate = document.getElementById('daily-attendance-date');
+    const report = JSON.parse(data.textContent).filter(row =>
+      /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.school) && Number.isFinite(row.city))
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (!report || report.date < reportDate.dateTime) return;
+    const formattedDate = new Intl.DateTimeFormat('en-US', {
+      month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
+    }).format(new Date(report.date + 'T00:00:00Z'));
+    reportDate.dateTime = report.date;
+    reportDate.textContent = formattedDate.replace(/^Dec /, 'Dec. ');
+    document.getElementById('daily-attendance-rate').textContent = report.school.toFixed(2) + '%';
+    document.getElementById('daily-attendance-city').textContent = report.city.toFixed(2) + '%';
+  } catch {
+    // Keep the dated snapshot visible if the dashboard is temporarily unavailable.
+  }
+}
+
+updateDailyAttendance();
+if (!document.documentElement.classList.contains('statistics-embed')) {
+  updateSchoolTime();
+  setInterval(updateSchoolTime, 15000);
+}
 </script>
 </body>
 </html>

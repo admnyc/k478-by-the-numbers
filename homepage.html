@@ -43,6 +43,9 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .statistics-embed .wrap { width:100%; padding:0 }
 .statistics-embed .wrap > :not(.statistics) { display:none }
 .statistics-embed .statistics { margin:0 }
+.statistics-embed .statistics .card-head { display:none }
+.statistics .metric .attendance-source { display:none }
+.statistics-embed .statistics .metric .attendance-source { display:block; margin-top:5px; font-size:.8rem }
 .statistics .card-head { margin-bottom:13px }
 .statistics h2 { font-size:1.25rem }
 .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 }
@@ -102,6 +105,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
         <dt>Daily attendance</dt>
         <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
         <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
+        <dd class="attendance-source"><a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a></dd>
       </div>
     </dl>
   </section>

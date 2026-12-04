@@ -35,7 +35,9 @@ button,.button {cursor:pointer;display:inline-flex;align-items:center;justify-co
 .reader-head h2 {margin:0;font-size:1.12rem;line-height:1.3}
 .reader-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 .reader-tools select {width:auto;max-width:100%;min-height:36px;font-size:.89rem}
-iframe {display:block;width:100%;height:calc(clamp(480px,78vh,860px) / var(--reader-scale,1));border:1px solid var(--border);border-radius:9px;background:white}
+/* The embedded AccessIM reader uses its 78px compact header below 769px. */
+#lesson-frame {--accessim-header-height:78px;overflow:clip;border:1px solid var(--border);border-radius:9px;background:white}
+#lesson-frame iframe {display:block;width:100%;height:calc(clamp(480px,78vh,860px) / var(--reader-scale,1) + var(--accessim-header-height));margin-top:calc(-1 * var(--accessim-header-height));border:0;background:white}
 footer {font-size:.83rem;color:var(--muted)}
 [hidden] {display:none!important}
 @media(max-width:780px) {.controls {grid-template-columns:repeat(2,minmax(0,1fr))}}

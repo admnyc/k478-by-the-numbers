@@ -45,7 +45,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .statistics-embed .statistics { margin:0 }
 .statistics .card-head { margin-bottom:13px }
 .statistics h2 { font-size:1.25rem }
-.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 }
+.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 }
 .metric { min-width:0; margin:0; padding:12px 14px; border-radius:10px; background:#f1f8f6; border:1px solid #dcebe6 }
 .metric dt { font-weight:700; font-size:.89rem }
 .metric dd { margin:0 }
@@ -94,19 +94,14 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
     </div>
     <dl class="metrics">
       <div class="metric">
-        <dt>Daily attendance</dt>
-        <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
-        <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
-      </div>
-      <div class="metric">
-        <dt>Chronic absenteeism</dt>
-        <dd class="metric-value">35.6%</dd>
-        <dd class="metric-detail">2024–25 year-end · <time datetime="2025-06">June 2025</time><br>37.0% in 2023–24</dd>
-      </div>
-      <div class="metric">
         <dt>Student enrollment</dt>
         <dd class="metric-value">458</dd>
         <dd class="metric-detail">As of <time datetime="2025-10-31">Oct. 31, 2025</time><br>2025–26 audited enrollment</dd>
+      </div>
+      <div class="metric">
+        <dt>Daily attendance</dt>
+        <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
+        <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
       </div>
     </dl>
   </section>

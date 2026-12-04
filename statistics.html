@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K478 by the Numbers</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:transparent; color:#142b39; font:1rem/1.4 Arial,sans-serif }
+main { max-width:900px; margin:0 auto; padding:14px 18px; border:1px solid #d6e5e1; border-radius:14px; background:#f1f8f5 }
+header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 14px }
+h1 { font-size:1.125rem; margin:0 }
+a { color:#00645c; font-size:.875rem; font-weight:700; text-underline-offset:.15em }
+a:focus-visible { outline:2px solid #00645c; outline-offset:3px }
+dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0 0; border-top:1px solid #d6e5e1 }
+.metric { min-width:0; padding:10px 12px 0 }
+.metric:first-child { padding-inline-start:0 }
+.metric + .metric { border-inline-start:1px solid #d6e5e1 }
+dt { font-size:.875rem; font-weight:700 }
+dd { margin:0 }
+.value { color:#00645c; font-size:clamp(1.45rem,4.2vw,2rem); font-weight:750; font-variant-numeric:tabular-nums }
+.meta { color:#35515c; font-size:.8125rem }
+@media(max-width:520px) {
+  dl { grid-template-columns:1fr }
+  .metric { padding:8px 0 }
+  .metric:last-child { padding-bottom:0 }
+  .metric + .metric { border-inline-start:0; border-top:1px solid #d6e5e1 }
+}
+</style>
+</head>
+<body>
+<main aria-labelledby="card-title">
+  <header>
+    <h1 id="card-title">K478 by the Numbers</h1>
+    <a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a>
+  </header>
+  <dl>
+    <div class="metric">
+      <dt>Daily attendance</dt>
+      <dd class="value" id="school-rate">76.48%</dd>
+      <dd class="meta"><time id="report-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="city-rate">89.76%</span></dd>
+    </div>
+    <div class="metric">
+      <dt>Chronic absenteeism</dt>
+      <dd class="value">35.6%</dd>
+      <dd class="meta">2024–25 year-end · <time datetime="2025-06">June 2025</time></dd>
+    </div>
+    <div class="metric">
+      <dt>Audited enrollment</dt>
+      <dd class="value">458 students</dd>
+      <dd class="meta">As of <time datetime="2025-10-31">Oct. 31, 2025</time></dd>
+    </div>
+  </dl>
+</main>
+<script>
+async function refreshAttendance() {
+  try {
+    const response = await fetch('./index.html', {cache:'no-cache'});
+    if (!response.ok) return;
+    const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const data = dashboard.getElementById('k478-daily-data');
+    if (!data) return;
+    const report = JSON.parse(data.textContent).filter(row =>
+      /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.date) && Number.isFinite(row.school) && Number.isFinite(row.city))
+      .sort((a,b) => b.date.localeCompare(a.date))[0];
+    const date = document.getElementById('report-date');
+    if (!report || report.date < date.dateTime) return;
+    date.textContent = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+      .format(new Date(report.date + 'T00:00:00Z'));
+    date.dateTime = report.date;
+    document.getElementById('school-rate').textContent = report.school.toFixed(2) + '%';
+    document.getElementById('city-rate').textContent = report.city.toFixed(2) + '%';
+  } catch {
+    // Keep the dated snapshot visible when the dashboard is unavailable.
+  }
+}
+refreshAttendance();
+</script>
+</body>
+</html>

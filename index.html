@@ -63,7 +63,7 @@
       <p class="source"><a href="https://infohub.nyced.org/reports/students-and-schools/school-quality/information-and-data-overview" target="_blank" rel="noopener">NYCPS Demographic Snapshot</a></p>
     </div>
     <div class="metric">
-      <p>Daily attendance rank</p>
+      <p>Latest daily attendance rank</p>
       <strong>1,473 of 1,598</strong>
       <p class="note">Dec. 3, 2026 · All reporting schools across grade levels. The report listed 1,610 schools, including 12 without a numeric rate.</p>
     </div>
@@ -74,6 +74,8 @@
       <div class="controls" role="group" aria-label="Attendance view">
         <button type="button" data-view="daily" aria-pressed="true">Daily</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
+        <label for="k478-report-date">Report date</label>
+        <select id="k478-report-date"></select>
       </div>
       <div aria-live="polite">
         <h3 id="k478-chart-title"></h3>
@@ -137,6 +139,8 @@
   const note = find('#k478-note');
   const headcountNote = find('#k478-headcount-note');
   const years = find('#k478-year');
+  const reportDate = find('#k478-report-date');
+  let attendanceView = 'daily';
   const absenceBars = find('#k478-absence-bars');
   const gap = find('#k478-gap');
   const absenceChange = find('#k478-absence-change');
@@ -155,7 +159,7 @@
     return amount.toFixed(decimals) + ' percentage ' + (amount === 1 ? 'point' : 'points')
       + (difference > 0 ? ' above ' : ' below ') + 'the ' + label + ' rate';
   }
-  const latest = source.filter(row => Number.isFinite(row.school)).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const savedReports = source.filter(row => Number.isFinite(row.school)).sort((a, b) => b.date.localeCompare(a.date));
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -180,36 +184,38 @@
   }
 
   function renderAttendance(view) {
+    attendanceView = view;
+    const selected = days.get(reportDate.value);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     bars.replaceChildren();
     headcountNote.hidden = true;
-    if (!latest) {
+    if (!selected) {
       title.textContent = 'Attendance data unavailable';
       note.textContent = 'A verified public snapshot will appear here when available.';
       return;
     }
     if (view === 'daily') {
-      title.textContent = formatDate(parseDate(latest.date), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      addBar(bars, 'Brooklyn Nexus', latest.school);
-      addBar(bars, 'NYC Public Schools', latest.city, 'city');
-      note.textContent = 'At 4 p.m. Eastern, Brooklyn Nexus reported ' + percent(latest.school) + ' attendance';
-      if (Number.isFinite(latest.city)) {
-        note.textContent += ', ' + compareRate(latest.school, latest.city, 'citywide', 2)
-          + ' of ' + percent(latest.city);
+      title.textContent = formatDate(parseDate(selected.date), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      addBar(bars, 'Brooklyn Nexus', selected.school);
+      addBar(bars, 'NYC Public Schools', selected.city, 'city');
+      note.textContent = 'At 4 p.m. Eastern, Brooklyn Nexus reported ' + percent(selected.school) + ' attendance';
+      if (Number.isFinite(selected.city)) {
+        note.textContent += ', ' + compareRate(selected.school, selected.city, 'citywide', 2)
+          + ' of ' + percent(selected.city);
       }
       note.textContent += '.';
-      if (Number.isInteger(latest.rank) && Number.isInteger(latest.reportingSchools)) {
-        note.textContent += ' We ranked ' + wholeNumber.format(latest.rank) + ' out of '
-          + wholeNumber.format(latest.reportingSchools) + ' reporting schools.';
+      if (Number.isInteger(selected.rank) && Number.isInteger(selected.reportingSchools)) {
+        note.textContent += ' We ranked ' + wholeNumber.format(selected.rank) + ' out of '
+          + wholeNumber.format(selected.reportingSchools) + ' reporting schools.';
       }
-      const estimate = Math.round(auditedEnrollment.count * latest.school / 100);
+      const estimate = Math.round(auditedEnrollment.count * selected.school / 100);
       headcountNote.textContent = 'Applying that rate to the ' + auditedEnrollment.year
         + ' audited enrollment of ' + wholeNumber.format(auditedEnrollment.count) + ' gives about '
         + wholeNumber.format(estimate) + ' students as an illustration. The daily report gives a percentage and leaves the actual current register and present count unverified.';
       headcountNote.hidden = false;
       return;
     }
-    const monday = parseDate(latest.date);
+    const monday = parseDate(selected.date);
     monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
     title.textContent = 'Week of ' + formatDate(monday, { month: 'long', day: 'numeric', year: 'numeric' });
     const rates = [];
@@ -220,7 +226,7 @@
       addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate);
       if (Number.isFinite(rate)) rates.push(rate);
     }
-    const coverage = rates.length + ' of 5 weekdays have a verified snapshot in this preview.';
+    const coverage = rates.length + ' of 5 weekdays have a saved public report.';
     note.textContent = rates.length < 2 ? coverage + ' A weekly average needs more than one day.'
       : coverage + ' Average of available daily rates ' + percent(rates.reduce((sum, rate) => sum + rate, 0) / rates.length) + '.';
   }
@@ -258,6 +264,13 @@
     find('#k478-history').append(row);
   }
   years.addEventListener('change', () => renderAbsence(years.value));
+  for (const report of savedReports) {
+    const option = element('option', '', formatDate(parseDate(report.date), { month: 'short', day: 'numeric', year: 'numeric' }));
+    option.value = report.date;
+    reportDate.append(option);
+  }
+  reportDate.disabled = savedReports.length === 0;
+  reportDate.addEventListener('change', () => renderAttendance(attendanceView));
   for (const button of buttons) button.addEventListener('click', () => renderAttendance(button.dataset.view));
   renderAttendance('daily');
   renderAbsence(years.value);

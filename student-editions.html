@@ -67,7 +67,6 @@ footer {font-size:.83rem;color:var(--muted)}
       <h2 id="reader-heading"></h2>
       <div class="reader-tools">
         <select id="lesson-sections" aria-label="Lesson sections"></select>
-        <a id="reader-link" target="_blank" rel="noopener">Open on AccessIM ↗</a>
       </div>
     </div>
     <div id="lesson-frame"></div>
@@ -89,7 +88,6 @@ const lessonLink = byId('lesson-link');
 const reader = byId('reader');
 const readerSlot = byId('lesson-frame');
 const sections = byId('lesson-sections');
-const readerLink = byId('reader-link');
 const availability = byId('availability');
 const courses = {
   'algebra-1': ['Algebra 1','Álgebra 1'],
@@ -97,8 +95,8 @@ const courses = {
   geometry: ['Geometry','Geometría']
 };
 const labels = {
-  en:{back:'← Math Resource Center', heading:'Student Editions', intro:'Find public Illustrative Mathematics lessons on AccessIM.', course:'Course', language:'Language', unit:'Unit', lesson:'Lesson', unavailable:'AccessIM does not list a public Spanish student edition for this course. Choose English to see its lessons.', select:'Select a lesson', unitLink:'Open unit on AccessIM', lessonLink:'Open lesson on AccessIM', readerLink:'Open on AccessIM ↗', help:'If the lesson doesn’t display here, open it directly on AccessIM.', sections:'Lesson sections', start:'Lesson start', activities:'Warm-up and activities', summary:'Student lesson summary', glossary:'Glossary', practice:'Practice', source:'Curriculum from Illustrative Mathematics.', catalog:'AccessIM student catalog ↗'},
-  es:{back:'← Centro de recursos de matemáticas', heading:'Ediciones para estudiantes', intro:'Encuentra lecciones públicas de Illustrative Mathematics en AccessIM.', course:'Curso', language:'Idioma', unit:'Unidad', lesson:'Lección', unavailable:'AccessIM no ofrece una edición pública en español para este curso. Selecciona English para ver sus lecciones.', select:'Selecciona una lección', unitLink:'Abrir unidad en AccessIM', lessonLink:'Abrir lección en AccessIM', readerLink:'Abrir en AccessIM ↗', help:'Si la lección no aparece aquí, ábrela directamente en AccessIM.', sections:'Partes de la lección', start:'Inicio de la lección', activities:'Calentamiento y actividades', summary:'Resumen de la lección', glossary:'Glosario', practice:'Práctica', source:'Currículo de Illustrative Mathematics.', catalog:'Catálogo para estudiantes de AccessIM ↗'}
+  en:{back:'← Math Resource Center', heading:'Student Editions', intro:'Find public Illustrative Mathematics lessons on AccessIM.', course:'Course', language:'Language', unit:'Unit', lesson:'Lesson', unavailable:'AccessIM does not list a public Spanish student edition for this course. Choose English to see its lessons.', select:'Select a lesson', unitLink:'Open unit on AccessIM', lessonLink:'Open lesson on AccessIM', help:'If the lesson doesn’t display here, open it directly on AccessIM.', sections:'Lesson sections', start:'Lesson start', activities:'Warm-up and activities', summary:'Student lesson summary', glossary:'Glossary', practice:'Practice', source:'Curriculum from Illustrative Mathematics.', catalog:'AccessIM student catalog ↗'},
+  es:{back:'← Centro de recursos de matemáticas', heading:'Ediciones para estudiantes', intro:'Encuentra lecciones públicas de Illustrative Mathematics en AccessIM.', course:'Curso', language:'Idioma', unit:'Unidad', lesson:'Lección', unavailable:'AccessIM no ofrece una edición pública en español para este curso. Selecciona English para ver sus lecciones.', select:'Selecciona una lección', unitLink:'Abrir unidad en AccessIM', lessonLink:'Abrir lección en AccessIM', help:'Si la lección no aparece aquí, ábrela directamente en AccessIM.', sections:'Partes de la lección', start:'Inicio de la lección', activities:'Calentamiento y actividades', summary:'Resumen de la lección', glossary:'Glosario', practice:'Práctica', source:'Currículo de Illustrative Mathematics.', catalog:'Catálogo para estudiantes de AccessIM ↗'}
 };
 let selectedUnits;
 let selectedUnit;
@@ -140,7 +138,6 @@ function updateLesson() {
   const title = lesson.selectedOptions[0].textContent;
   reader.hidden = false;
   byId('reader-heading').textContent = title;
-  readerLink.href = lessonLink.href;
   const frame = document.createElement('iframe');
   frame.id = 'student-page';
   frame.title = title;
@@ -167,7 +164,7 @@ function updateEdition(keepSelection = false) {
   const previousLesson = keepSelection ? lesson.value : '';
   const t = strings();
   document.documentElement.lang = language.value;
-  const translated = {back:t.back,'page-heading':t.heading,intro:t.intro,'course-label':t.course,'language-label':t.language,'unit-label':t.unit,'lesson-label':t.lesson,'unit-link':t.unitLink,'lesson-link':t.lessonLink,'reader-link':t.readerLink,'reader-help':t.help,'source-label':t.source,publisher:t.catalog};
+  const translated = {back:t.back,'page-heading':t.heading,intro:t.intro,'course-label':t.course,'language-label':t.language,'unit-label':t.unit,'lesson-label':t.lesson,'unit-link':t.unitLink,'lesson-link':t.lessonLink,'reader-help':t.help,'source-label':t.source,publisher:t.catalog};
   for (const [id,value] of Object.entries(translated)) byId(id).textContent = value;
   byId('publisher').href = studentURL('/hs');
   sections.setAttribute('aria-label', t.sections);

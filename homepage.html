@@ -14,8 +14,6 @@ a:focus-visible { outline:3px solid #b55927; outline-offset:4px }
 .wrap { width:min(1140px,calc(100% - 40px)); margin:0 auto; padding:22px 0 24px }
 .hero { padding:clamp(23px,4.8vw,48px); border-radius:22px; background-color:var(--navy); color:white;
   background-image:radial-gradient(ellipse at 97% -10%,#23666b 0%,transparent 65%) }
-.update-banner { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; margin:0 0 12px; padding:9px 14px; border:1px solid #ead6a7; border-radius:10px; background:#fff5dd; color:#523c1d; font-size:.88rem }
-.update-banner p { margin:0 }
 .school { color:#b4eadf; font-weight:700; font-size:.9rem; margin:0 0 9px }
 h1,h2,h3,p { overflow-wrap:break-word }
 h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-spacing:-.045em }
@@ -34,6 +32,16 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .info { display:grid; grid-template-columns:minmax(0,1.72fr) minmax(235px,1fr); gap:14px; margin-top:17px }
 .card { background:white; border:1px solid var(--line); border-radius:15px; padding:clamp(15px,2.4vw,23px); min-width:0 }
 .card h2 { margin:0; font-size:1.08rem }
+.statistics { margin-top:17px }
+.statistics .card-head { margin-bottom:13px }
+.statistics h2 { font-size:1.25rem }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 }
+.metric { min-width:0; margin:0; padding:12px 14px; border-radius:10px; background:#f1f8f6; border:1px solid #dcebe6 }
+.metric dt { font-weight:700; font-size:.89rem }
+.metric dd { margin:0 }
+.metric .metric-value { color:var(--teal); font-size:clamp(1.65rem,4vw,2.25rem); line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums }
+.metric .metric-detail { margin:4px 0 0; color:var(--muted); font-size:.88rem }
+@media(max-width:620px) { .metrics { grid-template-columns:1fr } }
 .card-head { display:flex; gap:8px 16px; flex-wrap:wrap; align-items:baseline; justify-content:space-between; margin-bottom:9px }
 .card-head a,.schedule-link { font-weight:700; font-size:.86rem }
 .dates { list-style:none; margin:0; padding:0 }
@@ -61,16 +69,36 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 </head>
 <body>
 <main class="wrap">
-  <div class="update-banner" role="note" aria-label="Website update notice">
-    <strong>Website updates in progress</strong>
-    <p>We’re making school data easier to find and understand. Visit <a href="https://admnyc.github.io/k478-by-the-numbers/" target="_blank" rel="noopener">K478 by the Numbers</a> to see our attendance trends and how they compare with Brooklyn and NYC.</p>
-  </div>
   <section class="hero" aria-labelledby="page-title">
     <p class="school">Brooklyn Nexus High School</p>
     <h1 id="page-title">Math Resource Center</h1>
     <p class="intro">Find Illustrative Mathematics lessons and course guides for Algebra 1, Geometry, and Algebra 2, along with resources for families and educators.</p>
     <a class="button primary" href="student-editions.html" target="_blank" rel="noopener">Browse student editions <span aria-hidden="true">↗</span></a>
     <a class="button curriculum-overview" href="https://www.k478.org/Math" target="_blank" rel="noopener">Curriculum overview <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="card statistics" aria-labelledby="statistics-title">
+    <div class="card-head">
+      <h2 id="statistics-title">K478 by the Numbers</h2>
+      <a href="./" target="_blank" rel="noopener">View attendance trends and sources</a>
+    </div>
+    <dl class="metrics">
+      <div class="metric">
+        <dt>Daily attendance</dt>
+        <dd class="metric-value">76.66%</dd>
+        <dd class="metric-detail">Dec. 2, 2026 · Preliminary<br>NYCPS comparison 89.97%</dd>
+      </div>
+      <div class="metric">
+        <dt>Chronic absenteeism</dt>
+        <dd class="metric-value">35.6%</dd>
+        <dd class="metric-detail">2024–25 school year<br>37.0% in 2023–24</dd>
+      </div>
+      <div class="metric">
+        <dt>Student enrollment</dt>
+        <dd class="metric-value">458</dd>
+        <dd class="metric-detail">2025–26 audited enrollment</dd>
+      </div>
+    </dl>
   </section>
 
   <section aria-labelledby="quick-title">

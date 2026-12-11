@@ -48,6 +48,9 @@
 #k478-attendance th:first-child {text-align:left}
 @media(max-width:740px) {#k478-attendance .panels {grid-template-columns:1fr}}
 @media(max-width:370px) {#k478-attendance .metrics {grid-template-columns:1fr}}
+#k478-attendance .graph:has(.extended) {grid-template-columns:34px minmax(0,1fr)}
+#k478-attendance .bars.extended {overflow-x:auto;grid-auto-columns:minmax(68px,1fr);padding-top:24px;padding-bottom:8px}
+#k478-attendance .bars.extended::before {top:24px;width:100%}
 </style>
 <main id="k478-attendance">
   <header>
@@ -74,6 +77,8 @@
       <div class="controls" role="group" aria-label="Attendance view">
         <button type="button" data-view="daily" aria-pressed="true">Daily</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
+        <button type="button" data-view="monthly" aria-pressed="false">Monthly</button>
+        <button type="button" data-view="yearly" aria-pressed="false">Yearly</button>
         <label for="k478-report-date">Report date</label>
         <select id="k478-report-date"></select>
       </div>
@@ -195,6 +200,7 @@
     const selected = days.get(reportDate.value);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     bars.replaceChildren();
+    bars.classList.toggle('extended', view === 'monthly' || view === 'yearly');
     headcountNote.hidden = true;
     if (!selected) {
       title.textContent = 'Attendance data unavailable';
@@ -220,6 +226,48 @@
         + ' audited enrollment of ' + wholeNumber.format(auditedEnrollment.count) + ' gives about '
         + wholeNumber.format(estimate) + ' students as an illustration. The daily report gives a percentage and leaves the actual current register and present count unverified.';
       headcountNote.hidden = false;
+      return;
+    }
+    if (view === 'monthly' || view === 'yearly') {
+      const date = parseDate(selected.date);
+      const yearly = view === 'yearly';
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth();
+      const start = year - (month < 8 ? 1 : 0);
+      title.textContent = yearly ? 'School year ' + start + '–' + (start + 1)
+        : formatDate(date, {month:'long', year:'numeric'});
+      const rates = [];
+      const mean = values => values.reduce((sum, rate) => sum + rate, 0) / values.length;
+      function group(label, first, end) {
+        const values = [];
+        for (let day = new Date(first); day < end; day.setUTCDate(day.getUTCDate() + 1)) {
+          if (day.getUTCDay() % 6 === 0) continue;
+          const rate = days.get(day.toISOString().slice(0, 10))?.school;
+          if (Number.isFinite(rate)) values.push(rate);
+        }
+        rates.push(...values);
+        addBar(bars, label, values.length ? mean(values) : null);
+        bars.lastElementChild.title = label + ' · ' + values.length + ' saved reports';
+      }
+      if (yearly) {
+        for (let m = 8; m < 20; m++) {
+          const first = new Date(Date.UTC(start, m, 1));
+          group(formatDate(first, {month:'short'}), first, Date.UTC(start, m + 1, 1));
+        }
+      } else {
+        const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        for (let d = 1; d <= last; d++) {
+          const first = new Date(Date.UTC(year, month, d));
+          const weekday = first.getUTCDay();
+          if (weekday % 6 === 0) continue;
+          const end = Math.min(last, d + 5 - weekday);
+          group(d === end ? String(d) : d + '–' + end, first, Date.UTC(year, month, end + 1));
+          d = end;
+        }
+      }
+      note.textContent = rates.length ? (yearly ? 'Monthly' : 'Weekly') + ' bars show averages. The average across '
+        + rates.length + (rates.length === 1 ? ' saved weekday report' : ' saved weekday reports') + ' is ' + percent(mean(rates)) + '. Missing dates are excluded.'
+        : 'No weekday reports available for this period.';
       return;
     }
     const monday = parseDate(selected.date);

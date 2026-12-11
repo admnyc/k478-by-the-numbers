@@ -74,6 +74,10 @@
   <div class="panels">
     <section class="chart" aria-labelledby="k478-attendance-title">
       <h2 id="k478-attendance-title">Attendance</h2>
+      <div class="controls" style="margin-bottom:8px">
+        <label for="k478-series">Source</label>
+        <select id="k478-series" style="max-width:100%"><option value="insight">NYCPS Insight</option><option value="public">Public report · 4 p.m.</option></select>
+      </div>
       <div class="controls" role="group" aria-label="Attendance view">
         <button type="button" data-view="daily" aria-pressed="true">Daily</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
@@ -94,7 +98,8 @@
           <p id="k478-headcount-note" class="note" hidden></p>
         </div>
       </div>
-      <p class="source"><a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS daily attendance report</a> · Preliminary as of 4 p.m. Eastern</p>
+      <p class="source" id="k478-insight-note">NYCPS Insight · Schoolwide daily rates rounded to whole percentages. Averages give each reported day equal weight. Preliminary reports may differ.</p>
+      <p class="source" id="k478-public-note" hidden><a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS daily attendance report</a> · Preliminary as of 4 p.m. Eastern</p>
     </section>
     <section class="chart" aria-labelledby="k478-absence-title">
       <h2 id="k478-absence-title">Chronic absenteeism</h2>
@@ -156,7 +161,9 @@
   const absenceBars = find('#k478-absence-bars');
   const gap = find('#k478-gap');
   const absenceChange = find('#k478-absence-change');
-  const days = new Map(source.map(row => [row.date, row]));
+  const series = find('#k478-series');
+  const insightRows = [["2026-09-10",79],["2026-09-11",78],["2026-09-14",89],["2026-09-15",86],["2026-09-16",86],["2026-09-17",84],["2026-09-18",84],["2026-09-22",83],["2026-09-23",84],["2026-09-24",83],["2026-09-25",82],["2026-09-28",83],["2026-09-29",86],["2026-09-30",83],["2026-10-01",85],["2026-10-02",85],["2026-10-05",85],["2026-10-06",85],["2026-10-07",87],["2026-10-08",87],["2026-10-09",86],["2026-10-13",84],["2026-10-14",85],["2026-10-15",84],["2026-10-16",83],["2026-10-19",86],["2026-10-20",83],["2026-10-21",84],["2026-10-22",84],["2026-10-23",80],["2026-10-26",85],["2026-10-27",85],["2026-10-28",82],["2026-10-29",84],["2026-10-30",81],["2026-11-02",83],["2026-11-03",77],["2026-11-04",86],["2026-11-05",85],["2026-11-06",79],["2026-11-09",84],["2026-11-10",86],["2026-11-12",87],["2026-11-13",76],["2026-11-16",84],["2026-11-17",82],["2026-11-18",85],["2026-11-19",89],["2026-11-20",75],["2026-11-23",88],["2026-11-24",81],["2026-11-25",73],["2026-11-30",81],["2026-12-01",82],["2026-12-02",84],["2026-12-03",83],["2026-12-04",81],["2026-12-07",82],["2026-12-08",84],["2026-12-09",79],["2026-12-10",73]].map(([date, school]) => ({date, school}));
+  const days = new Map();
   const parseDate = date => new Date(date + 'T00:00:00Z');
   const formatDate = (date, options) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
   const percent = (value, decimals = 2) => value.toFixed(decimals) + '%';
@@ -171,7 +178,7 @@
     return amount.toFixed(decimals) + ' percentage ' + (amount === 1 ? 'point' : 'points')
       + (difference > 0 ? ' above ' : ' below ') + 'the ' + label + ' rate';
   }
-  const savedReports = source.filter(row => Number.isFinite(row.school)).sort((a, b) => b.date.localeCompare(a.date));
+
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -209,6 +216,11 @@
     }
     if (view === 'daily') {
       title.textContent = formatDate(parseDate(selected.date), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      if (series.value === 'insight') {
+        addBar(bars, 'Brooklyn Nexus', selected.school, '', 0);
+        note.textContent = 'NYCPS Insight shows ' + percent(selected.school, 0) + ' schoolwide attendance on this date.';
+        return;
+      }
       addBar(bars, 'Brooklyn Nexus', selected.school);
       addBar(bars, 'NYC Public Schools', selected.city, 'city');
       note.textContent = 'At 4 p.m. Eastern, Brooklyn Nexus reported ' + percent(selected.school) + ' attendance';
@@ -278,10 +290,10 @@
       const date = new Date(monday);
       date.setUTCDate(date.getUTCDate() + offset);
       const rate = days.get(date.toISOString().slice(0, 10))?.school;
-      addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate);
+      addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate, '', series.value === 'insight' ? 0 : 2);
       if (Number.isFinite(rate)) rates.push(rate);
     }
-    const coverage = rates.length + ' of 5 weekdays have a saved public report.';
+    const coverage = rates.length + ' of 5 weekdays have a saved report.';
     note.textContent = rates.length < 2 ? coverage + ' A weekly average needs more than one day.'
       : coverage + ' Average of available daily rates ' + percent(rates.reduce((sum, rate) => sum + rate, 0) / rates.length) + '.';
   }
@@ -319,15 +331,28 @@
     find('#k478-history').append(row);
   }
   years.addEventListener('change', () => renderAbsence(years.value));
-  for (const report of savedReports) {
+  function switchSource() {
+    const previous = reportDate.value;
+    const isInsight = series.value === 'insight';
+    find('#k478-public-note').hidden = isInsight;
+    find('#k478-insight-note').hidden = !isInsight;
+    const savedReports = (isInsight ? insightRows : source).filter(row => Number.isFinite(row.school)).sort((a,b) => b.date.localeCompare(a.date));
+    days.clear();
+    reportDate.replaceChildren();
+    for (const report of savedReports) {
+    days.set(report.date,report);
     const option = element('option', '', formatDate(parseDate(report.date), { month: 'short', day: 'numeric', year: 'numeric' }));
     option.value = report.date;
     reportDate.append(option);
   }
   reportDate.disabled = savedReports.length === 0;
+    if (days.has(previous)) reportDate.value = previous;
+    renderAttendance(attendanceView);
+  }
+  series.addEventListener('change',switchSource);
   reportDate.addEventListener('change', () => renderAttendance(attendanceView));
   for (const button of buttons) button.addEventListener('click', () => renderAttendance(button.dataset.view));
-  renderAttendance('daily');
+  switchSource();
   renderAbsence(years.value);
 })();
 </script>

@@ -51,7 +51,54 @@
 #k478-attendance .graph:has(.extended) {grid-template-columns:34px minmax(0,1fr)}
 #k478-attendance .bars.extended {overflow-x:auto;grid-auto-columns:minmax(68px,1fr);padding-top:24px;padding-bottom:8px}
 #k478-attendance .bars.extended::before {top:24px;width:100%}
+
+body{margin:0;background:#f5f8fb}
+#k478-nav{display:flex;gap:5px;align-items:center;max-width:1080px;margin:12px auto 0;padding:5px;background:#e2edf2;border-radius:14px;box-sizing:border-box;font:700 clamp(13px,2vw,16px) system-ui}
+#k478-nav a{color:#163451;text-decoration:none;text-align:center;flex:1;padding:12px 4px;border-radius:10px}
+#k478-nav a[aria-current]{background:#153654;color:white}
+#school-profile{max-width:1080px;margin:14px auto 24px;font:16px/1.48 system-ui,sans-serif;color:#15324b;--sea:#07746f;--line:#d2e2e8}
+#school-profile *{box-sizing:border-box}
+#school-profile :is(h1,h2,h3,p){margin:0}
+#school-profile h1{font:700 clamp(28px,4.3vw,48px)/1.12 Georgia,serif;margin:9px 0}
+#school-profile h2{font-size:20px;letter-spacing:-.4px;margin-bottom:8px}
+#school-profile h3{font-size:16px;margin:16px 0 5px}
+#school-profile .hero{background:linear-gradient(110deg,#123553 25%,#075c66);border-radius:18px;padding:clamp(18px,3vw,32px);color:white}
+#school-profile .eyebrow{color:#9ce6df;letter-spacing:1.6px;font-size:13px;font-weight:800}
+#school-profile .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px;border-top:1px solid #ffffff4f;padding-top:16px}
+#school-profile .facts strong{display:block;font-size:clamp(26px,3.7vw,38px);line-height:1.15}
+#school-profile .facts span{font-size:14px;color:#d9f3f3}
+#school-profile .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+#school-profile :is(article,details){background:white;border:1px solid var(--line);border-radius:15px;padding:clamp(15px,2.3vw,24px)}
+#school-profile .muted{color:#496579;font-size:14px}
+#school-profile .pair{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-top:14px;font-size:15px}
+#school-profile b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#075e60}
+#school-profile .track{height:9px;margin-top:6px;border-radius:4px;background:#e7eff3;position:relative}
+#school-profile .track i{display:block;background:var(--sea);border-radius:4px;height:100%}
+#school-profile .track em{position:absolute;width:3px;height:17px;top:-4px;background:#15324b;border-radius:2px;box-shadow:0 0 0 1px white}
+#school-profile .steps{display:flex;gap:5px;margin-top:6px}
+#school-profile .steps i{flex:1;height:9px;border-radius:3px;background:#e7eff3}
+#school-profile .steps i.on{background:var(--sea)}
+#school-profile details{margin-bottom:10px}
+#school-profile summary{cursor:pointer;font-weight:750;font-size:17px}
+#school-profile a{color:#056460;text-underline-offset:3px;font-weight:700}
+#school-profile footer{padding:12px 8px;font-size:14px}
+#school-profile table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+#school-profile :is(th,td){padding:8px 3px;border-bottom:1px solid var(--line);text-align:right}
+#school-profile tr>:first-child{text-align:left}
+@media(max-width:720px){#school-profile .grid{grid-template-columns:1fr}#school-profile .facts{grid-template-columns:1fr 1fr}#school-profile,#k478-nav{margin-inline:7px}#school-profile .pair{font-size:14px}}
+@media print{#k478-nav{display:none}#school-profile .hero{color:#15324b;background:white}#school-profile .hero :is(span,p){color:#15324b}#school-profile article{break-inside:avoid}#school-profile{print-color-adjust:exact}}
 </style>
+<nav id="k478-nav" aria-label="K478 reports"><a href="#attendance">Attendance</a><a href="#snapshot">School Snapshot</a></nav>
+<main id="school-profile" hidden>
+<header class="hero"><p class="eyebrow">14K478 &nbsp; / &nbsp; 2024–25 SCHOOL SNAPSHOT</p><h1>Brooklyn Nexus High School</h1><p>Reported in 2024–25 as The High School for Enterprise, Business and Technology</p><div class="facts"><div><strong>527</strong><span>Students enrolled</span></div><div><strong>824</strong><span>Average SAT out of 1,600</span></div><div><strong>86%</strong><span>Student attendance</span></div><div><strong>85%</strong><span>Class of 2025 · 4-year graduation</span></div></div></header>
+<div class="grid"><article><h2>School quality ratings</h2><p class="muted">NYCPS rates each area on a four-point scale.</p><div class="pair"><span>Instruction and performance</span><b>Fair · 2/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i></i></div><div class="pair"><span>Safety and school climate</span><b>Good · 3/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="pair"><span>Relationships with families</span><b>Good · 3/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></article>
+<article><h2>What students and teachers said</h2><p class="muted">School (teal bar) · City (navy marker)</p><div class="pair"><span>Students interested in the range of programs</span><b>83% · 84%</b></div><div class="track" aria-hidden="true"><i style="width:83%"></i><em style="left:84%"></em></div><div class="pair"><span>Students who said the school was clean</span><b>67% · 70%</b></div><div class="track" aria-hidden="true"><i style="width:67%"></i><em style="left:70%"></em></div><div class="pair"><span>Teachers who rated building condition positively</span><b>78% · 83%</b></div><div class="track" aria-hidden="true"><i style="width:78%"></i><em style="left:83%"></em></div><div class="pair"><span>Teachers who reported timely repairs</span><b>69% · 73%</b></div><div class="track" aria-hidden="true"><i style="width:69%"></i><em style="left:73%"></em></div></article>
+<article><h2>Student body</h2><p class="muted">Share of enrolled students by race or ethnicity</p><div class="pair"><span>Hispanic or Latinx</span><b>75%</b></div><div class="track" aria-hidden="true"><i style="width:75%"></i></div><div class="pair"><span>Black</span><b>19%</b></div><div class="track" aria-hidden="true"><i style="width:19%"></i></div><div class="pair"><span>Asian</span><b>3%</b></div><div class="track" aria-hidden="true"><i style="width:3%"></i></div><div class="pair"><span>White</span><b>2%</b></div><div class="track" aria-hidden="true"><i style="width:2%"></i></div><div class="pair">Native American<b>&lt;1%</b></div><div class="pair">Native Hawaiian / Pacific Islander<b>0%</b></div></article>
+<article><h2>School community</h2><div class="pair"><span>English language learners</span><b>27%</b></div><div class="track" aria-hidden="true"><i style="width:27%"></i></div><div class="pair"><span>Students with IEPs</span><b>20%</b></div><div class="track" aria-hidden="true"><i style="width:20%"></i></div><div class="pair"><span>Economic Need Index</span><b>92%</b></div><div class="track" aria-hidden="true"><i style="width:92%"></i></div><div class="pair"><span>Teachers with 3+ years of experience</span><b>69%</b></div><div class="track" aria-hidden="true"><i style="width:69%"></i></div><h3>Enrollment by gender</h3><p class="muted">Female 35% · Male 65% · Neither female nor male 0%</p></article></div>
+<details><summary>Survey participation and response counts</summary><table><thead><tr><th>Group</th><th>Submitted</th><th>Response rate</th></tr></thead><tbody><tr><td>Students</td><td>296</td><td>56%</td></tr><tr><td>Teachers</td><td>34</td><td>74%</td></tr><tr><td>Families</td><td>190</td><td>38%</td></tr></tbody></table><p class="muted">The program variety question had 268 student responses and cleanliness had 266. Each facilities question had 32 teacher responses.</p></details>
+<details><summary>Programs, arts and student activities</summary><h3>Academic programs</h3><p>Career and Technical Education, Dual Language or Transitional Bilingual Education, Future Ready NYC, NYC Solves and Project Pivot.</p><h3>Arts</h3><p>Studio Art, Concert Band, Jazz Ensemble and Painting.</p><h3>Selected activities</h3><p>Robotics, Model UN, Girls Who Code, Student Government, Yearbook, honor societies, jazz and marching bands.</p><h3>PSAL sports</h3><p>Baseball, basketball, football, golf, handball, outdoor track, soccer, softball, volleyball and wrestling.</p></details>
+<details><summary>School profile and campus</summary><h3>2024–25 school information</h3><p>Grades 9–12 and SE · Educational Option and screened admissions<br>Principal Nirmala Nanes · State designation of Local Support and Improvement</p><h3>Williamsburg, Brooklyn</h3><p>850 Grand Street, Brooklyn, NY 11211 · 718-387-2800<br>Shared campus with 14K474, 14K477 and 79M984.</p></details>
+<footer><a href="https://tools.nycenet.edu/snapshot/2025/14K478/HS/#INFO" target="_blank" rel="noopener">NYCPS School Quality Snapshot 2024–25 ↗</a><p class="muted">All figures on this tab are historical. See School Description for enrollment, ratings and survey results, Instruction and Performance for graduation, and Safety and School Climate for attendance. Percentages are rounded by NYCPS.</p></footer></main>
 <main id="k478-attendance">
   <header>
     <p class="dept">Mathematics Department</p>
@@ -147,6 +194,23 @@
     </section>
   </div>
 </main>
+<script>
+(() => {
+  const nav = document.getElementById('k478-nav');
+  function displayReport() {
+    const profile = location.hash === '#snapshot';
+    document.getElementById('school-profile').hidden = !profile;
+    document.getElementById('k478-attendance').hidden = profile;
+    for (const link of nav.querySelectorAll('a')) {
+      if (link.hash === (profile ? '#snapshot' : '#attendance')) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    document.title = 'K478 by the Numbers | ' + (profile ? 'School Snapshot 2024–25' : 'Attendance');
+  }
+  window.addEventListener('hashchange', displayReport);
+  displayReport();
+})();
+</script>
 <script type="application/json" id="k478-daily-data">
 [
   {"date":"2026-12-02","school":76.66,"city":89.97,"rank":1472,"reportingSchools":1598},

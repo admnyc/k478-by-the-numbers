@@ -88,6 +88,12 @@
       </div>
       <div aria-live="polite">
         <h3 id="k478-chart-title"></h3>
+        <div class="source" style="line-height:1.45;color:#405772">
+          <div id="k478-insight-note"><strong>Source</strong> · <a href="https://tools.nycenet.edu/insight/school-attendance" target="_blank" rel="noopener">NYCPS Insight — School-Wide Attendance</a> (DOE sign-in required)<br>Daily rates shown as whole percentages. Retrieved Dec 11, 2026.</div>
+          <div id="k478-public-note" hidden><strong>Source</strong> · <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance</a><br>Preliminary reports as of 4 p.m. Eastern. The link opens the latest report.</div>
+          <div id="k478-coverage"></div>
+          <div id="k478-average-method" hidden>Each reported weekday counts equally. Missing dates are excluded. Averages may differ from NYCPS year-to-date rates.</div>
+        </div>
         <div class="graph">
           <div class="axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
           <div id="k478-bars" class="bars"></div>
@@ -98,8 +104,6 @@
           <p id="k478-headcount-note" class="note" hidden></p>
         </div>
       </div>
-      <p class="source" id="k478-insight-note">NYCPS Insight · Schoolwide daily rates rounded to whole percentages. Averages give each reported day equal weight. Preliminary reports may differ.</p>
-      <p class="source" id="k478-public-note" hidden><a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS daily attendance report</a> · Preliminary as of 4 p.m. Eastern</p>
     </section>
     <section class="chart" aria-labelledby="k478-absence-title">
       <h2 id="k478-absence-title">Chronic absenteeism</h2>
@@ -204,6 +208,7 @@
 
   function renderAttendance(view) {
     attendanceView = view;
+    find('#k478-average-method').hidden = view === 'daily';
     const selected = days.get(reportDate.value);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     bars.replaceChildren();
@@ -337,6 +342,8 @@
     find('#k478-public-note').hidden = isInsight;
     find('#k478-insight-note').hidden = !isInsight;
     const savedReports = (isInsight ? insightRows : source).filter(row => Number.isFinite(row.school)).sort((a,b) => b.date.localeCompare(a.date));
+    const stamp = row => formatDate(parseDate(row.date), {month:'short',day:'numeric',year:'numeric'});
+    find('#k478-coverage').textContent = savedReports.length ? '14K478 · ' + savedReports.length + (savedReports.length === 1 ? ' saved date · ' : ' saved dates · ') + stamp(savedReports[savedReports.length - 1]) + (savedReports.length > 1 ? ' – ' + stamp(savedReports[0]) : '') : 'No saved dates';
     days.clear();
     reportDate.replaceChildren();
     for (const report of savedReports) {

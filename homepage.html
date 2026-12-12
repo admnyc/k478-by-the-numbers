@@ -61,7 +61,9 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .chart-day { display:grid; grid-template-rows:98px 17px; min-width:0; padding:0; border:0; background:none; color:var(--muted); font:inherit; cursor:pointer }
 .chart-track { position:relative; align-self:stretch; border-bottom:1px solid #8aa7a2; background:linear-gradient(to bottom,#c6dbd6 1px,transparent 1px) 0 0 / 100% 50% }
 .chart-fill { position:absolute; z-index:1; inset:auto 17% 0; height:var(--rate); background:#2a8076; border-radius:3px 3px 0 0 }
-.chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#0e4643 }
+.chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background-color:#0e4643 }
+.chart-day.is-preliminary .chart-fill { background-image:repeating-linear-gradient(135deg,transparent 0 4px,#fff8 4px 6px) }
+.chart-preliminary-label { color:var(--ink); font-weight:700 }
 .chart-day:focus-visible { outline:2px solid #975526; outline-offset:-2px }
 .chart-date { overflow:visible; white-space:nowrap; font-size:.68rem; line-height:17px; justify-self:center }
 .chart-day:first-child .chart-date { justify-self:start }
@@ -235,6 +237,12 @@ function showAttendanceChart(reports) {
   const readout = document.getElementById('attendance-chart-readout');
   range.textContent = attendanceDay.format(start) + '–' + attendanceDay.format(end) +
     ' · ' + recent.length + ' reported school days · INSIGHT';
+  if (recent.some(row => row.preliminary)) {
+    const legend = document.createElement('span');
+    legend.className = 'chart-preliminary-label';
+    legend.textContent = ' · * Preliminary';
+    range.append(legend);
+  }
   bars.style.setProperty('--bar-count', recent.length);
   let selected;
   function showDay(button) {
@@ -252,7 +260,10 @@ function showAttendanceChart(reports) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chart-day';
-    button.setAttribute('aria-label', attendanceDate.format(date) + ' · ' + row.school + '% attendance');
+    button.classList.toggle('is-preliminary', Boolean(row.preliminary));
+    const rate = row.preliminary ? row.school.toFixed(2) : row.school;
+    button.setAttribute('aria-label', attendanceDate.format(date) + ' · ' + rate + '% attendance' +
+      (row.preliminary ? ' · Preliminary' : ''));
     button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--rate', row.school + '%');
     const track = document.createElement('span');
@@ -265,7 +276,7 @@ function showAttendanceChart(reports) {
     label.setAttribute('aria-hidden', 'true');
     const last = recent.length - 1;
     if (index === 0 || index === last || (index % tickStep === 0 && index <= last - tickStep / 2)) {
-      label.textContent = attendanceDay.format(date);
+      label.textContent = attendanceDay.format(date) + (row.preliminary ? '*' : '');
     }
     track.append(fill);
     button.append(track, label);
@@ -286,9 +297,13 @@ async function updateDailyAttendance() {
     const response = await fetch('./index.html', {cache:'no-cache'});
     if (!response.ok) throw new Error('Attendance dashboard unavailable');
     const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
-    showAttendanceChart(readAttendanceReports(dashboard, 'k478-insight-data'));
+    const insight = readAttendanceReports(dashboard, 'k478-insight-data');
+    const preliminary = readAttendanceReports(dashboard, 'k478-daily-data');
+    const latestInsightDate = insight.at(-1)?.date ?? '';
+    showAttendanceChart([...insight, ...preliminary.filter(row => row.date > latestInsightDate)
+      .map(row => ({...row, preliminary:true}))]);
     const reportDate = document.getElementById('daily-attendance-date');
-    const report = readAttendanceReports(dashboard, 'k478-daily-data').filter(row => isAttendanceRate(row.city)).at(-1);
+    const report = preliminary.filter(row => isAttendanceRate(row.city)).at(-1);
     if (!report || report.date < reportDate.dateTime) return;
     reportDate.dateTime = report.date;
     reportDate.textContent = attendanceDate.format(attendanceTimestamp(report.date)).replace(/^Dec /, 'Dec. ');

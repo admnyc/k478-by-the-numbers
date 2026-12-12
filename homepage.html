@@ -62,12 +62,6 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .attendance-chart[data-source="public"] .chart-fill { background:#506d90 }
 .attendance-chart[data-source="public"] .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#294769 }
 .attendance-chart figcaption { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-.ytd-key { display:flex; flex-wrap:wrap; gap:0 10px; margin:2px 0 0; color:var(--muted); font-size:.7rem; line-height:1.22 }
-.ytd-key span { display:inline-flex; align-items:center; gap:4px }
-.ytd-key span::before { content:""; width:12px; border-top:2px solid #14343c }
-.ytd-key .city-ytd::before { border-top:2px dashed #7a4d21 }
-.ytd-line { position:absolute; z-index:2; left:0; right:0; bottom:calc(17px + (100% - 17px) * var(--benchmark)); border-top:2px solid #14343c; pointer-events:none }
-.ytd-line.city-ytd { border-top:2px dashed #7a4d21 }
 .chart-range,.chart-readout { color:var(--muted); margin:2px 0; font-size:.8rem }
 .chart-readout { min-height:1.3em; font-variant-numeric:tabular-nums }
 .chart-layout { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:7px; margin-top:7px }
@@ -158,34 +152,13 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
           <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
           <dd class="attendance-source"><a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a></dd>
         </div>
-        <div class="metric enrollment-metric">
-          <dt>Current student enrollment</dt>
-          <dd class="metric-value">419</dd>
-          <dd class="metric-detail"><time datetime="2026-12-11">Dec. 11, 2026</time> · INSIGHT<br>Schoolwide roster</dd>
-        </div>
       </dl>
       <div class="attendance-charts">
-        <div class="attendance-tablist" role="tablist" aria-label="Daily attendance source">
-          <button type="button" id="attendance-tab-insight" role="tab" aria-selected="true" aria-controls="attendance-panel-insight">INSIGHT</button>
-          <button type="button" id="attendance-tab-public" role="tab" aria-selected="false" aria-controls="attendance-panel-public" tabindex="-1">Public 4 p.m.</button>
+        <div class="attendance-tablist" role="tablist" aria-label="K478 charts">
+          <button type="button" id="attendance-tab-public" role="tab" aria-selected="true" aria-controls="attendance-panel-public">Public 4 p.m.</button>
+          <button type="button" id="tab-family" role="tab" aria-selected="false" aria-controls="family-panel" tabindex="-1">Families 2024–25</button>
         </div>
-        <div class="attendance-panel" role="tabpanel" id="attendance-panel-insight" aria-labelledby="attendance-tab-insight">
-          <figure class="metric attendance-chart" data-source="insight" aria-labelledby="attendance-chart-title-insight">
-            <figcaption id="attendance-chart-title-insight">Daily attendance · INSIGHT</figcaption>
-            <p class="chart-range">Loading daily attendance…</p>
-            <div class="chart-layout" hidden>
-              <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-              <div class="chart-series"></div>
-            </div>
-            <p class="chart-readout" aria-live="polite"></p>
-            <div class="ytd-key" aria-label="INSIGHT year-to-date attendance benchmarks, checked Dec. 12, 2026" title="INSIGHT benchmarks checked Dec. 12, 2026">
-              <span>School YTD 84%</span>
-              <span class="city-ytd">City YTD 88%</span>
-            </div>
-            <span class="chart-source chart-source-latest">INSIGHT may reflect later school submissions</span>
-          </figure>
-        </div>
-        <div class="attendance-panel" role="tabpanel" id="attendance-panel-public" aria-labelledby="attendance-tab-public" hidden>
+        <div class="attendance-panel" role="tabpanel" id="attendance-panel-public" aria-labelledby="attendance-tab-public">
           <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
             <figcaption id="attendance-chart-title-public">Daily attendance · Public 4 p.m.</figcaption>
             <p class="chart-range">Loading daily attendance…</p>
@@ -197,6 +170,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
             <a class="chart-source" href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance · 4 p.m. snapshot <span aria-hidden="true">↗</span></a>
           </figure>
         </div>
+        <div role="tabpanel" id="family-panel" aria-labelledby="tab-family" hidden><div data-families></div></div>
       </div>
     </div>
   </section>
@@ -233,7 +207,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
     </section>
   </div>
 </main>
-<script src="./attendance-feed.js"></script>
+<script src="./attendance-feed.js?v=public1"></script>
 <script>
 const zone = 'America/New_York';
 const dateFormat = new Intl.DateTimeFormat('en-US', {timeZone:zone, weekday:'long', month:'long', day:'numeric'});
@@ -268,7 +242,6 @@ function readAttendanceReports(dashboard, id) {
 
 function showAttendanceChart(figure, reports, start, end) {
   const range = figure.querySelector('.chart-range');
-  const isPublic = figure.dataset.source === 'public';
   const recent = reports.filter(row => attendanceTimestamp(row.date) >= start);
   if (!recent.length) {
     range.textContent = 'Attendance history is currently unavailable.';
@@ -277,7 +250,7 @@ function showAttendanceChart(figure, reports, start, end) {
   const bars = figure.querySelector('.chart-series');
   const readout = figure.querySelector('.chart-readout');
   range.textContent = attendanceDay.format(start) + '–' + attendanceDay.format(end) +
-    ' · ' + recent.length + ' school days' + (isPublic ? ' · Preliminary' : '');
+    ' · ' + recent.length + ' school days' + " · Preliminary";
   bars.style.setProperty('--bar-count', recent.length);
   let selected;
   function showDay(button) {
@@ -295,9 +268,9 @@ function showAttendanceChart(figure, reports, start, end) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chart-day';
-    const rate = isPublic ? row.school.toFixed(2) : row.school;
+    const rate = row.school.toFixed(2);
     button.setAttribute('aria-label', attendanceDate.format(date) + ' · ' + rate + '% attendance' +
-      (isPublic ? ' · Preliminary' : ''));
+      " · Preliminary");
     button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--rate', row.school + '%');
     const track = document.createElement('span');
@@ -322,15 +295,6 @@ function showAttendanceChart(figure, reports, start, end) {
     return button;
   });
   bars.replaceChildren(...buttons);
-  if (!isPublic) {
-    for (const [name, rate] of [['school-ytd',84],['city-ytd',88]]) {
-      const line = document.createElement('span');
-      line.className = 'ytd-line ' + name;
-      line.style.setProperty('--benchmark', rate / 100);
-      line.setAttribute('aria-hidden', 'true');
-      bars.append(line);
-    }
-  }
   selectDay(buttons.at(-1));
   figure.querySelector('.chart-layout').hidden = false;
 }
@@ -340,16 +304,11 @@ async function updateDailyAttendance() {
     const response = await fetch('./index.html', {cache:'no-cache'});
     if (!response.ok) throw new Error('Attendance dashboard unavailable');
     const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const savedInsight = readAttendanceReports(dashboard, 'k478-insight-data');
     const savedPublic = readAttendanceReports(dashboard, 'k478-daily-data');
-    const feed = await window.loadK478AttendanceHistory?.(savedInsight, savedPublic);
-    const insight = feed?.insight ?? savedInsight;
-    const preliminary = feed?.public ?? savedPublic;
-    const latestDate = [insight.at(-1)?.date, preliminary.at(-1)?.date].filter(Boolean).sort().at(-1);
+    const preliminary = savedPublic; const latestDate = preliminary.at(-1).date;
     const end = attendanceTimestamp(latestDate);
     const start = new Date(end);
     start.setUTCDate(start.getUTCDate() - 29);
-    showAttendanceChart(document.querySelector('.attendance-chart[data-source="insight"]'), insight, start, end);
     showAttendanceChart(document.querySelector('.attendance-chart[data-source="public"]'), preliminary, start, end);
     const reportDate = document.getElementById('daily-attendance-date');
     const report = preliminary.filter(row => isAttendanceRate(row.city)).at(-1);

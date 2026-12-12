@@ -52,7 +52,8 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .metrics { display:grid; grid-template-columns:1fr; gap:10px; margin:0 }
 .attendance-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0 }
 .attendance-chart { margin:0 }
-.attendance-chart > a { display:inline-block; font-size:.75rem }
+.chart-source { display:inline-block; font-size:.75rem; font-weight:600 }
+.chart-source-latest { color:var(--teal) }
 .attendance-chart[data-source="public"] .chart-fill { background:#506d90 }
 .attendance-chart[data-source="public"] .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#294769 }
 .attendance-chart figcaption { font-weight:700; font-size:.95rem }
@@ -162,6 +163,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
             <div class="chart-series"></div>
           </div>
           <p class="chart-readout" aria-live="polite"></p>
+          <span class="chart-source chart-source-latest">Latest verified schoolwide rates</span>
         </figure>
         <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
           <figcaption id="attendance-chart-title-public">Daily attendance · Public 4 p.m.</figcaption>
@@ -171,7 +173,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
             <div class="chart-series"></div>
           </div>
           <p class="chart-readout" aria-live="polite"></p>
-          <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance <span aria-hidden="true">↗</span></a>
+          <a class="chart-source" href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance · 4 p.m. snapshot <span aria-hidden="true">↗</span></a>
         </figure>
       </div>
     </div>

@@ -57,12 +57,18 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .attendance-chart[data-source="public"] .chart-fill { background:#506d90 }
 .attendance-chart[data-source="public"] .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#294769 }
 .attendance-chart figcaption { font-weight:700; font-size:.95rem }
+.ytd-key { display:flex; flex-wrap:wrap; gap:0 10px; margin:2px 0 0; color:var(--muted); font-size:.7rem; line-height:1.22 }
+.ytd-key span { display:inline-flex; align-items:center; gap:4px }
+.ytd-key span::before { content:""; width:12px; border-top:2px solid #14343c }
+.ytd-key .city-ytd::before { border-top:2px dashed #7a4d21 }
+.ytd-line { position:absolute; z-index:2; left:0; right:0; bottom:calc(17px + (100% - 17px) * var(--benchmark)); border-top:2px solid #14343c; pointer-events:none }
+.ytd-line.city-ytd { border-top:2px dashed #7a4d21 }
 .chart-range,.chart-readout { color:var(--muted); margin:2px 0; font-size:.8rem }
 .chart-readout { min-height:1.3em; font-variant-numeric:tabular-nums }
 .chart-layout { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:7px; margin-top:7px }
 .chart-layout[hidden] { display:none }
 .chart-axis { height:98px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; color:var(--muted); font-size:.7rem; line-height:1 }
-.chart-series { display:grid; grid-template-columns:repeat(var(--bar-count),minmax(0,1fr)); min-width:0 }
+.chart-series { display:grid; grid-template-columns:repeat(var(--bar-count),minmax(0,1fr)); min-width:0; position:relative }
 .chart-day { display:grid; grid-template-rows:98px 17px; min-width:0; padding:0; border:0; background:none; color:var(--muted); font:inherit; cursor:pointer }
 .chart-track { position:relative; align-self:stretch; border-bottom:1px solid #8aa7a2; background:linear-gradient(to bottom,#c6dbd6 1px,transparent 1px) 0 0 / 100% 50% }
 .chart-fill { position:absolute; z-index:1; inset:auto 17% 0; height:var(--rate); background:#2a8076; border-radius:3px 3px 0 0 }
@@ -163,6 +169,10 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
             <div class="chart-series"></div>
           </div>
           <p class="chart-readout" aria-live="polite"></p>
+          <div class="ytd-key" aria-label="INSIGHT year-to-date attendance benchmarks">
+            <span>School YTD 84%</span>
+            <span class="city-ytd">City YTD 88%</span>
+          </div>
           <span class="chart-source chart-source-latest">INSIGHT may reflect later school submissions</span>
         </figure>
         <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
@@ -299,6 +309,15 @@ function showAttendanceChart(figure, reports, start, end) {
     return button;
   });
   bars.replaceChildren(...buttons);
+  if (!isPublic) {
+    for (const [name, rate] of [['school-ytd',84],['city-ytd',88]]) {
+      const line = document.createElement('span');
+      line.className = 'ytd-line ' + name;
+      line.style.setProperty('--benchmark', rate / 100);
+      line.setAttribute('aria-hidden', 'true');
+      bars.append(line);
+    }
+  }
   selectDay(buttons.at(-1));
   figure.querySelector('.chart-layout').hidden = false;
 }

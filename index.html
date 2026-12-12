@@ -99,6 +99,7 @@ body{margin:0;background:#f5f8fb}
 <nav id="k478-nav" aria-label="K478 reports"><a href="#attendance">Attendance</a><a href="#snapshot">School Snapshot</a></nav>
 <main id="school-profile" hidden>
 <header class="hero"><p class="eyebrow">14K478 &nbsp; / &nbsp; 2024–25 SCHOOL SNAPSHOT</p><h1>Brooklyn Nexus High School</h1><p>Reported in 2024–25 as The High School for Enterprise, Business and Technology</p><div class="facts"><div><strong>527</strong><span>Students enrolled</span></div><div><strong>824</strong><span>Average SAT out of 1,600</span></div><div><strong>86%</strong><span>Student attendance</span></div><div><strong>85%</strong><span>Class of 2025 · 4-year graduation</span></div></div></header>
+<div data-families></div>
 <div class="grid"><article><h2>School quality ratings</h2><p class="muted">NYCPS rates each area on a four-point scale.</p><div class="pair"><span>Instruction and performance</span><b>Fair · 2/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class=""></i><i></i></div><div class="pair"><span>Safety and school climate</span><b>Good · 3/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="pair"><span>Relationships with families</span><b>Good · 3/4</b></div><div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></article>
 <article><h2>What students and teachers said</h2><p class="muted">School (teal bar) · City (navy marker)</p><div class="pair"><span>Students interested in the range of programs</span><b>83% · 84%</b></div><div class="track" aria-hidden="true"><i style="width:83%"></i><em style="left:84%"></em></div><div class="pair"><span>Students who said the school was clean</span><b>67% · 70%</b></div><div class="track" aria-hidden="true"><i style="width:67%"></i><em style="left:70%"></em></div><div class="pair"><span>Teachers who rated building condition positively</span><b>78% · 83%</b></div><div class="track" aria-hidden="true"><i style="width:78%"></i><em style="left:83%"></em></div><div class="pair"><span>Teachers who reported timely repairs</span><b>69% · 73%</b></div><div class="track" aria-hidden="true"><i style="width:69%"></i><em style="left:73%"></em></div></article>
 <article><h2>Student body</h2><p class="muted">Share of enrolled students by race or ethnicity</p><div class="pair"><span>Hispanic or Latinx</span><b>75%</b></div><div class="track" aria-hidden="true"><i style="width:75%"></i></div><div class="pair"><span>Black</span><b>19%</b></div><div class="track" aria-hidden="true"><i style="width:19%"></i></div><div class="pair"><span>Asian</span><b>3%</b></div><div class="track" aria-hidden="true"><i style="width:3%"></i></div><div class="pair"><span>White</span><b>2%</b></div><div class="track" aria-hidden="true"><i style="width:2%"></i></div><div class="pair">Native American<b>&lt;1%</b></div><div class="pair">Native Hawaiian / Pacific Islander<b>0%</b></div></article>
@@ -145,10 +146,7 @@ body{margin:0;background:#f5f8fb}
   </script>
   <div class="metrics">
     <div class="metric">
-      <p>Current Student Enrollment</p>
-      <strong>419 students</strong>
-      <p class="note">2026–27 · Verified <time datetime="2026-12-11">Dec. 11, 2026</time> in Insight. This is the schoolwide roster count, subject to register updates.</p>
-      <p class="source"><a href="https://tools.nycenet.edu/insight/dashboard" target="_blank" rel="noopener">NYCPS Insight · School Dashboard</a> (DOE sign-in)</p>
+      <p>Daily attendance · Public 4 p.m.</p><strong id="public-rate"></strong><p id="public-date"></p>
     </div>
     <div class="metric">
       <p>Latest daily attendance rank</p>
@@ -163,17 +161,13 @@ body{margin:0;background:#f5f8fb}
       <tbody>
       <tr><th scope="row">2024–25</th><td>527</td><td>86%</td><td><a href="https://tools.nycenet.edu/snapshot/2025/14K478/HS/#SS" target="_blank" rel="noopener">NYCPS Snapshot</a></td></tr>
       <tr><th scope="row">2025–26</th><td>458</td><td>79%</td><td><a href="https://tools.nycenet.edu/snapshot/2026/14K478/HS/#SS" target="_blank" rel="noopener">NYCPS Snapshot</a></td></tr>
-      <tr><th scope="row">2026–27 to date</th><td>419</td><td id="k478-current-mean">—</td><td><a href="https://tools.nycenet.edu/insight/school-attendance" target="_blank" rel="noopener">NYCPS Insight</a></td></tr>
       </tbody></table></div>
-    <p class="note">14K478 appears in the earlier reports as The High School for Enterprise, Business and Technology. The first two rows cover full school years. <span id="k478-mean-method"></span> The current roster and historical enrollment counts reflect different reporting dates.</p>
+    <p class="note">14K478 appears in the earlier reports as The High School for Enterprise, Business and Technology. Both rows cover full school years.</p>
   </section>
+  <div class="chart" data-families></div>
   <div class="panels">
     <section class="chart" aria-labelledby="k478-attendance-title">
       <h2 id="k478-attendance-title">Attendance</h2>
-      <div class="controls" style="margin-bottom:8px">
-        <label for="k478-series">Source</label>
-        <select id="k478-series" style="max-width:100%"><option value="insight">NYCPS Insight</option><option value="public">Public report · 4 p.m.</option></select>
-      </div>
       <div class="controls" role="group" aria-label="Attendance view">
         <button type="button" data-view="daily" aria-pressed="true">Daily</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
@@ -185,8 +179,7 @@ body{margin:0;background:#f5f8fb}
       <div aria-live="polite">
         <h3 id="k478-chart-title"></h3>
         <div class="source" style="line-height:1.45;color:#405772">
-          <div id="k478-insight-note"><strong>Source</strong> · <a href="https://tools.nycenet.edu/insight/school-attendance" target="_blank" rel="noopener">NYCPS Insight — School-Wide Attendance</a> (DOE sign-in required)<br>Daily rates shown as whole percentages. Retrieved Dec 11, 2026.</div>
-          <div id="k478-public-note" hidden><strong>Source</strong> · <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance</a><br>Preliminary reports as of 4 p.m. Eastern. The link opens the latest report.</div>
+          <div id="k478-public-note"><strong>Source</strong> · <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance</a><br>Preliminary reports as of 4 p.m. Eastern. The link opens the latest report.</div>
           <div id="k478-coverage"></div>
           <div id="k478-average-method" hidden>Each reported weekday counts equally. Missing dates are excluded. Averages may differ from NYCPS year-to-date rates.</div>
         </div>
@@ -249,9 +242,6 @@ body{margin:0;background:#f5f8fb}
   displayReport();
 })();
 </script>
-<script type="application/json" id="k478-insight-data">
-[{"date":"2026-09-10","school":79},{"date":"2026-09-11","school":78},{"date":"2026-09-14","school":89},{"date":"2026-09-15","school":86},{"date":"2026-09-16","school":86},{"date":"2026-09-17","school":84},{"date":"2026-09-18","school":84},{"date":"2026-09-22","school":83},{"date":"2026-09-23","school":84},{"date":"2026-09-24","school":83},{"date":"2026-09-25","school":82},{"date":"2026-09-28","school":83},{"date":"2026-09-29","school":86},{"date":"2026-09-30","school":83},{"date":"2026-10-01","school":85},{"date":"2026-10-02","school":85},{"date":"2026-10-05","school":85},{"date":"2026-10-06","school":85},{"date":"2026-10-07","school":87},{"date":"2026-10-08","school":87},{"date":"2026-10-09","school":86},{"date":"2026-10-13","school":84},{"date":"2026-10-14","school":85},{"date":"2026-10-15","school":84},{"date":"2026-10-16","school":83},{"date":"2026-10-19","school":86},{"date":"2026-10-20","school":83},{"date":"2026-10-21","school":84},{"date":"2026-10-22","school":84},{"date":"2026-10-23","school":80},{"date":"2026-10-26","school":85},{"date":"2026-10-27","school":85},{"date":"2026-10-28","school":82},{"date":"2026-10-29","school":84},{"date":"2026-10-30","school":81},{"date":"2026-11-02","school":83},{"date":"2026-11-03","school":77},{"date":"2026-11-04","school":86},{"date":"2026-11-05","school":85},{"date":"2026-11-06","school":79},{"date":"2026-11-09","school":84},{"date":"2026-11-10","school":86},{"date":"2026-11-12","school":87},{"date":"2026-11-13","school":76},{"date":"2026-11-16","school":84},{"date":"2026-11-17","school":82},{"date":"2026-11-18","school":85},{"date":"2026-11-19","school":89},{"date":"2026-11-20","school":75},{"date":"2026-11-23","school":88},{"date":"2026-11-24","school":81},{"date":"2026-11-25","school":73},{"date":"2026-11-30","school":81},{"date":"2026-12-01","school":82},{"date":"2026-12-02","school":84},{"date":"2026-12-03","school":83},{"date":"2026-12-04","school":81},{"date":"2026-12-07","school":82},{"date":"2026-12-08","school":84},{"date":"2026-12-09","school":79},{"date":"2026-12-10","school":73},{"date":"2026-12-11","school":74}]
-</script>
 <script type="application/json" id="k478-daily-data">
 [
   {"date":"2026-12-02","school":76.66,"city":89.97,"rank":1472,"reportingSchools":1598},
@@ -264,13 +254,11 @@ body{margin:0;background:#f5f8fb}
   {"date":"2026-12-11","school":73.98,"city":87.42,"rank":1459,"reportingSchools":1607}
 ]
 </script>
-<script src="./attendance-feed.js"></script>
+<script src="./attendance-feed.js?v=public1"></script>
 <script>
 (async () => {
   const savedPublic = JSON.parse(document.getElementById('k478-daily-data').textContent);
-  const savedInsight = JSON.parse(document.getElementById('k478-insight-data').textContent);
-  const feed = await window.loadK478AttendanceHistory?.(savedInsight, savedPublic);
-  const source = feed?.public ?? savedPublic;
+  const source = savedPublic; const latest = source.at(-1); document.querySelector("#public-rate").textContent = latest.school.toFixed(2)+"%"; document.querySelector("#public-date").textContent = latest.date+" · Preliminary";
   const absence = {"borough": {"2018-19": 34.2, "2019-20": 32.6, "2020-21": 38.7, "2021-22": 47.1, "2022-23": 39.8, "2023-24": 38.6, "2024-25": 38.1}, "citywide": {"2018-19": 33.8, "2019-20": 31.9, "2020-21": 36.8, "2021-22": 45.5, "2022-23": 38.4, "2023-24": 37.7, "2024-25": 36.6}, "school": {"2018-19": 43.6, "2019-20": 45.0, "2020-21": 39.2, "2021-22": 55.0, "2022-23": 51.1, "2023-24": 37.0, "2024-25": 35.6}};
   const root = document.getElementById('k478-attendance');
   const find = selector => root.querySelector(selector);
@@ -285,18 +273,10 @@ body{margin:0;background:#f5f8fb}
   const absenceBars = find('#k478-absence-bars');
   const gap = find('#k478-gap');
   const absenceChange = find('#k478-absence-change');
-  const series = find('#k478-series');
-  const insightRows = feed?.insight ?? savedInsight;
   const days = new Map();
   const parseDate = date => new Date(date + 'T00:00:00Z');
   const formatDate = (date, options) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(date);
   const percent = (value, decimals = 2) => value.toFixed(decimals) + '%';
-  if (insightRows.length) {
-    const ordered = [...insightRows].sort((a,b) => a.date.localeCompare(b.date));
-    const stamp = row => formatDate(parseDate(row.date), {month:'short',day:'numeric',year:'numeric'});
-    find('#k478-current-mean').textContent = percent(ordered.reduce((total,row) => total + row.school,0) / ordered.length);
-    find('#k478-mean-method').textContent = 'Current attendance is the simple average of ' + ordered.length + ' rounded daily rates from ' + stamp(ordered[0]) + ' through ' + stamp(ordered[ordered.length-1]) + '. It is a partial-year calculation.';
-  }
   const wholeNumber = new Intl.NumberFormat('en-US');
   const schoolYear = year => year.replace('-', '–');
   const availableYears = Object.keys(absence.school).sort();
@@ -347,11 +327,6 @@ body{margin:0;background:#f5f8fb}
     }
     if (view === 'daily') {
       title.textContent = formatDate(parseDate(selected.date), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-      if (series.value === 'insight') {
-        addBar(bars, 'Brooklyn Nexus', selected.school, '', 0);
-        note.textContent = 'NYCPS Insight shows ' + percent(selected.school, 0) + ' schoolwide attendance on this date.';
-        return;
-      }
       addBar(bars, 'Brooklyn Nexus', selected.school);
       addBar(bars, 'NYC Public Schools', selected.city, 'city');
       note.textContent = 'At 4 p.m. Eastern, Brooklyn Nexus reported ' + percent(selected.school) + ' attendance';
@@ -417,7 +392,7 @@ body{margin:0;background:#f5f8fb}
       const date = new Date(monday);
       date.setUTCDate(date.getUTCDate() + offset);
       const rate = days.get(date.toISOString().slice(0, 10))?.school;
-      addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate, '', series.value === 'insight' ? 0 : 2);
+      addBar(bars, formatDate(date, { weekday: 'short', month: 'numeric', day: 'numeric' }), rate, '', 2);
       if (Number.isFinite(rate)) rates.push(rate);
     }
     const coverage = rates.length + ' of 5 weekdays have a saved report.';
@@ -460,10 +435,7 @@ body{margin:0;background:#f5f8fb}
   years.addEventListener('change', () => renderAbsence(years.value));
   function switchSource() {
     const previous = reportDate.value;
-    const isInsight = series.value === 'insight';
-    find('#k478-public-note').hidden = isInsight;
-    find('#k478-insight-note').hidden = !isInsight;
-    const savedReports = (isInsight ? insightRows : source).filter(row => Number.isFinite(row.school)).sort((a,b) => b.date.localeCompare(a.date));
+    const savedReports = source.filter(row => Number.isFinite(row.school)).sort((a,b) => b.date.localeCompare(a.date));
     const stamp = row => formatDate(parseDate(row.date), {month:'short',day:'numeric',year:'numeric'});
     find('#k478-coverage').textContent = savedReports.length ? '14K478 · ' + savedReports.length + (savedReports.length === 1 ? ' saved date · ' : ' saved dates · ') + stamp(savedReports[savedReports.length - 1]) + (savedReports.length > 1 ? ' – ' + stamp(savedReports[0]) : '') : 'No saved dates';
     days.clear();
@@ -478,7 +450,6 @@ body{margin:0;background:#f5f8fb}
     if (days.has(previous)) reportDate.value = previous;
     renderAttendance(attendanceView);
   }
-  series.addEventListener('change',switchSource);
   reportDate.addEventListener('change', () => renderAttendance(attendanceView));
   for (const button of buttons) button.addEventListener('click', () => renderAttendance(button.dataset.view));
   switchSource();

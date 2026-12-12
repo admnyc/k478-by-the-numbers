@@ -50,13 +50,18 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .statistics h2 { font-size:1.25rem }
 .attendance-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.65fr); gap:10px }
 .metrics { display:grid; grid-template-columns:1fr; gap:10px; margin:0 }
-.attendance-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0 }
+.attendance-charts { min-width:0 }
+.attendance-tablist { display:flex; gap:4px; margin:0 0 5px }
+.attendance-tablist button { padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:#f5f9f7; color:var(--teal); font:700 .8rem/1.15 Arial,sans-serif; cursor:pointer }
+.attendance-tablist button[aria-selected="true"] { background:var(--teal); border-color:var(--teal); color:white }
+.attendance-tablist button:focus-visible { outline:2px solid #975526; outline-offset:2px }
+.attendance-panel[hidden] { display:none }
 .attendance-chart { margin:0 }
 .chart-source { display:inline-block; font-size:.75rem; font-weight:600 }
 .chart-source-latest { color:var(--teal) }
 .attendance-chart[data-source="public"] .chart-fill { background:#506d90 }
 .attendance-chart[data-source="public"] .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#294769 }
-.attendance-chart figcaption { font-weight:700; font-size:.95rem }
+.attendance-chart figcaption { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .ytd-key { display:flex; flex-wrap:wrap; gap:0 10px; margin:2px 0 0; color:var(--muted); font-size:.7rem; line-height:1.22 }
 .ytd-key span { display:inline-flex; align-items:center; gap:4px }
 .ytd-key span::before { content:""; width:12px; border-top:2px solid #14343c }
@@ -86,7 +91,6 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
   .attendance-layout { grid-template-columns:1fr }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
-@media(max-width:620px) { .attendance-charts { grid-template-columns:1fr } }
 @media(max-width:620px) {
   .attendance-layout { grid-template-columns:1fr; gap:6px }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
@@ -161,30 +165,38 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
         </div>
       </dl>
       <div class="attendance-charts">
-        <figure class="metric attendance-chart" data-source="insight" aria-labelledby="attendance-chart-title-insight">
-          <figcaption id="attendance-chart-title-insight">Daily attendance · INSIGHT</figcaption>
-          <p class="chart-range">Loading daily attendance…</p>
-          <div class="chart-layout" hidden>
-            <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-            <div class="chart-series"></div>
-          </div>
-          <p class="chart-readout" aria-live="polite"></p>
-          <div class="ytd-key" aria-label="INSIGHT year-to-date attendance benchmarks, checked Dec. 12, 2026" title="INSIGHT benchmarks checked Dec. 12, 2026">
-            <span>School YTD 84%</span>
-            <span class="city-ytd">City YTD 88%</span>
-          </div>
-          <span class="chart-source chart-source-latest">INSIGHT may reflect later school submissions</span>
-        </figure>
-        <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
-          <figcaption id="attendance-chart-title-public">Daily attendance · Public 4 p.m.</figcaption>
-          <p class="chart-range">Loading daily attendance…</p>
-          <div class="chart-layout" hidden>
-            <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-            <div class="chart-series"></div>
-          </div>
-          <p class="chart-readout" aria-live="polite"></p>
-          <a class="chart-source" href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance · 4 p.m. snapshot <span aria-hidden="true">↗</span></a>
-        </figure>
+        <div class="attendance-tablist" role="tablist" aria-label="Daily attendance source">
+          <button type="button" id="attendance-tab-insight" role="tab" aria-selected="true" aria-controls="attendance-panel-insight">INSIGHT</button>
+          <button type="button" id="attendance-tab-public" role="tab" aria-selected="false" aria-controls="attendance-panel-public" tabindex="-1">Public 4 p.m.</button>
+        </div>
+        <div class="attendance-panel" role="tabpanel" id="attendance-panel-insight" aria-labelledby="attendance-tab-insight">
+          <figure class="metric attendance-chart" data-source="insight" aria-labelledby="attendance-chart-title-insight">
+            <figcaption id="attendance-chart-title-insight">Daily attendance · INSIGHT</figcaption>
+            <p class="chart-range">Loading daily attendance…</p>
+            <div class="chart-layout" hidden>
+              <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+              <div class="chart-series"></div>
+            </div>
+            <p class="chart-readout" aria-live="polite"></p>
+            <div class="ytd-key" aria-label="INSIGHT year-to-date attendance benchmarks, checked Dec. 12, 2026" title="INSIGHT benchmarks checked Dec. 12, 2026">
+              <span>School YTD 84%</span>
+              <span class="city-ytd">City YTD 88%</span>
+            </div>
+            <span class="chart-source chart-source-latest">INSIGHT may reflect later school submissions</span>
+          </figure>
+        </div>
+        <div class="attendance-panel" role="tabpanel" id="attendance-panel-public" aria-labelledby="attendance-tab-public" hidden>
+          <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
+            <figcaption id="attendance-chart-title-public">Daily attendance · Public 4 p.m.</figcaption>
+            <p class="chart-range">Loading daily attendance…</p>
+            <div class="chart-layout" hidden>
+              <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+              <div class="chart-series"></div>
+            </div>
+            <p class="chart-readout" aria-live="polite"></p>
+            <a class="chart-source" href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance · 4 p.m. snapshot <span aria-hidden="true">↗</span></a>
+          </figure>
+        </div>
       </div>
     </div>
   </section>
@@ -351,6 +363,34 @@ async function updateDailyAttendance() {
       range.textContent = 'Attendance history is currently unavailable.';
     }
   }
+}
+
+
+const attendanceTabs = [...document.querySelectorAll('.attendance-tablist [role="tab"]')];
+function selectAttendanceTab(tab) {
+  for (const candidate of attendanceTabs) {
+    const selected = candidate === tab;
+    candidate.setAttribute('aria-selected', String(selected));
+    candidate.tabIndex = selected ? 0 : -1;
+    document.getElementById(candidate.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+
+for (const [index, tab] of attendanceTabs.entries()) {
+  tab.addEventListener('click', () => selectAttendanceTab(tab));
+  tab.addEventListener('keydown', event => {
+    const positions = {
+      ArrowLeft: (index + attendanceTabs.length - 1) % attendanceTabs.length,
+      ArrowRight: (index + 1) % attendanceTabs.length,
+      Home: 0,
+      End: attendanceTabs.length - 1
+    };
+    const next = attendanceTabs[positions[event.key]];
+    if (!next) return;
+    event.preventDefault();
+    selectAttendanceTab(next);
+    next.focus();
+  });
 }
 
 updateDailyAttendance();

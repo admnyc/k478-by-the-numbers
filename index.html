@@ -87,6 +87,14 @@ body{margin:0;background:#f5f8fb}
 #school-profile tr>:first-child{text-align:left}
 @media(max-width:720px){#school-profile .grid{grid-template-columns:1fr}#school-profile .facts{grid-template-columns:1fr 1fr}#school-profile,#k478-nav{margin-inline:7px}#school-profile .pair{font-size:14px}}
 @media print{#k478-nav{display:none}#school-profile .hero{color:#15324b;background:white}#school-profile .hero :is(span,p){color:#15324b}#school-profile article{break-inside:avoid}#school-profile{print-color-adjust:exact}}
+
+#december-honors:not([hidden]){display:flex;align-items:center;gap:clamp(12px,3vw,28px);margin-top:18px;padding:clamp(15px,2.5vw,26px);background:linear-gradient(115deg,#123653,#075c61);color:white;border-radius:16px}
+#k478-attendance #honors-heading{font:700 clamp(23px,3.2vw,34px)/1.13 Georgia,serif;color:white;margin:0}
+#december-honors p{margin:7px 0 0;line-height:1.42}
+#december-honors p:first-of-type{font-weight:750;color:#ffe18b;font-size:clamp(16px,2vw,20px)}
+#december-honors .award{flex:none;text-align:center;color:#ffdb76;font:800 10px/1.2 system-ui;letter-spacing:1px;border:3px double #ffd879;border-radius:50%;width:110px;padding:10px 0;aspect-ratio:1;display:grid;align-content:center}
+#december-honors .award strong{font-size:28px;letter-spacing:-1px}
+@media(max-width:530px){#december-honors:not([hidden]){flex-direction:column;text-align:center}#december-honors .award{aspect-ratio:auto;border:none;width:auto;display:block;padding:0}#december-honors .award br{display:none}#december-honors .award strong{font-size:18px;margin:0 6px}#december-honors .award strong::after{content:' '}}
 </style>
 <nav id="k478-nav" aria-label="K478 reports"><a href="#attendance">Attendance</a><a href="#snapshot">School Snapshot</a></nav>
 <main id="school-profile" hidden>
@@ -105,6 +113,25 @@ body{margin:0;background:#f5f8fb}
     <h1>K478 by the Numbers</h1>
     <p class="sub">Brooklyn Nexus High School · 14K478</p>
   </header>
+  <aside id="december-honors" aria-labelledby="honors-heading" hidden>
+    <div aria-hidden="true" class="award">★<strong>100%</strong>PERFECT <br>ATTENDANCE</div>
+    <div><h2 id="honors-heading">December Attendance Celebration</h2>
+      <p><time datetime="2026-12-22">Tuesday, December 22, 2026</time> · Student Center</p>
+      <p>Join us in celebrating Brooklyn Nexus Scholars with <strong>100% attendance in December</strong>!</p>
+    </div>
+  </aside>
+  <script>
+  (() => {
+    const card = document.getElementById('december-honors');
+    const end = Date.parse('2026-12-23T00:00:00-05:00');
+    function refresh() {
+      const left = end - Date.now();
+      card.hidden = left <= 0;
+      if (left > 0) setTimeout(refresh, Math.min(left, 86400000));
+    }
+    refresh();
+  })();
+  </script>
   <div class="metrics">
     <div class="metric">
       <p>Current Student Enrollment</p>

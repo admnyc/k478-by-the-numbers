@@ -48,13 +48,33 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .statistics-embed .statistics .metric .attendance-source { display:block; margin-top:5px; font-size:.8rem }
 .statistics .card-head { margin-bottom:13px }
 .statistics h2 { font-size:1.25rem }
-.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 }
+.attendance-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.65fr); gap:10px }
+.metrics { display:grid; grid-template-columns:1fr; gap:10px; margin:0 }
+.attendance-chart { margin:0 }
+.attendance-chart figcaption { font-weight:700; font-size:.95rem }
+.chart-range,.chart-readout { color:var(--muted); margin:2px 0; font-size:.8rem }
+.chart-readout { min-height:1.3em; font-variant-numeric:tabular-nums }
+.chart-layout { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:7px; margin-top:7px }
+.chart-layout[hidden] { display:none }
+.chart-axis { height:98px; display:flex; flex-direction:column; justify-content:space-between; text-align:right; color:var(--muted); font-size:.7rem; line-height:1 }
+.chart-series { display:grid; grid-template-columns:repeat(var(--bar-count),minmax(0,1fr)); min-width:0 }
+.chart-day { display:grid; grid-template-rows:98px 17px; min-width:0; padding:0; border:0; background:none; color:var(--muted); font:inherit; cursor:pointer }
+.chart-track { position:relative; align-self:stretch; border-bottom:1px solid #8aa7a2; background:linear-gradient(to bottom,#c6dbd6 1px,transparent 1px) 0 0 / 100% 50% }
+.chart-fill { position:absolute; z-index:1; inset:auto 17% 0; height:var(--rate); background:#2a8076; border-radius:3px 3px 0 0 }
+.chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#0e4643 }
+.chart-day:focus-visible { outline:2px solid #975526; outline-offset:-2px }
+.chart-date { overflow:visible; white-space:nowrap; font-size:.68rem; line-height:17px; justify-self:center }
+.chart-day:first-child .chart-date { justify-self:start }
+.chart-day:last-child .chart-date { justify-self:end }
 .metric { min-width:0; margin:0; padding:12px 14px; border-radius:10px; background:#f1f8f6; border:1px solid #dcebe6 }
 .metric dt { font-weight:700; font-size:.89rem }
 .metric dd { margin:0 }
 .metric .metric-value { color:var(--teal); font-size:clamp(1.65rem,4vw,2.25rem); line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums }
 .metric .metric-detail { margin:4px 0 0; color:var(--muted); font-size:.88rem }
-@media(max-width:620px) { .metrics { grid-template-columns:1fr } }
+@media(max-width:620px) {
+  .attendance-layout { grid-template-columns:1fr; gap:6px }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+}
 .card-head { display:flex; gap:8px 16px; flex-wrap:wrap; align-items:baseline; justify-content:space-between; margin-bottom:9px }
 .card-head a,.schedule-link { font-weight:700; font-size:.86rem }
 .dates { list-style:none; margin:0; padding:0 }
@@ -78,7 +98,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
   .info { grid-template-columns:1fr }
   .section-heading { margin-top:18px }
 }
-@media(max-width:620px){.statistics-embed .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.statistics-embed .metric{padding:9px 7px}.statistics-embed .card{padding:6px}.statistics-embed .metric :is(dt,.metric-detail,.attendance-source){font-size:12px;line-height:1.32}}
+@media(max-width:620px){.statistics-embed .metric{padding:9px 7px}.statistics-embed .card{padding:6px}.statistics-embed .metric :is(dt,.metric-detail,.attendance-source){font-size:12px;line-height:1.32}}
 </style>
 </head>
 <body>
@@ -96,19 +116,30 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
       <h2 id="statistics-title">K478 by the Numbers</h2>
       <a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a>
     </div>
-    <dl class="metrics">
-      <div class="metric">
-        <dt>Current student enrollment</dt>
-        <dd class="metric-value">419</dd>
-        <dd class="metric-detail"><time datetime="2026-12-11">Dec. 11, 2026</time> · INSIGHT<br>Schoolwide roster</dd>
-      </div>
-      <div class="metric">
-        <dt>Daily attendance</dt>
-        <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
-        <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
-        <dd class="attendance-source"><a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a></dd>
-      </div>
-    </dl>
+    <div class="attendance-layout">
+      <dl class="metrics">
+        <div class="metric">
+          <dt>Daily attendance</dt>
+          <dd class="metric-value" id="daily-attendance-rate">76.48%</dd>
+          <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
+          <dd class="attendance-source"><a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a></dd>
+        </div>
+        <div class="metric">
+          <dt>Current student enrollment</dt>
+          <dd class="metric-value">419</dd>
+          <dd class="metric-detail"><time datetime="2026-12-11">Dec. 11, 2026</time> · INSIGHT<br>Schoolwide roster</dd>
+        </div>
+      </dl>
+      <figure class="metric attendance-chart" aria-labelledby="attendance-chart-title">
+        <figcaption id="attendance-chart-title">Daily attendance · Last 30 days</figcaption>
+        <p class="chart-range" id="attendance-chart-range">Loading daily attendance…</p>
+        <div class="chart-layout" id="attendance-chart-layout" hidden>
+          <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <div class="chart-series" id="attendance-chart-bars"></div>
+        </div>
+        <p class="chart-readout" id="attendance-chart-readout" aria-live="polite"></p>
+      </figure>
+    </div>
   </section>
 
   <section aria-labelledby="quick-title">
@@ -163,27 +194,94 @@ function updateSchoolTime() {
   for (const event of events) event.hidden = event.dataset.through < today;
   emptyDates.hidden = events.some(event => !event.hidden);
 }
+const attendanceDay = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', timeZone:'UTC'});
+const attendanceDate = new Intl.DateTimeFormat('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+const attendanceTimestamp = date => new Date(date + 'T00:00:00Z');
+const isAttendanceRate = value => Number.isFinite(value) && value >= 0 && value <= 100;
+
+function readAttendanceReports(dashboard, id) {
+  const node = dashboard.getElementById(id);
+  return JSON.parse(node?.textContent ?? '[]').filter(row =>
+    /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(attendanceTimestamp(row.date).getTime()) &&
+    isAttendanceRate(row.school)).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function showAttendanceChart(reports) {
+  const range = document.getElementById('attendance-chart-range');
+  const latest = reports.at(-1);
+  if (!latest) {
+    range.textContent = 'Attendance history is currently unavailable.';
+    return;
+  }
+  const end = attendanceTimestamp(latest.date);
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - 29);
+  const recent = reports.filter(row => attendanceTimestamp(row.date) >= start);
+  const bars = document.getElementById('attendance-chart-bars');
+  const readout = document.getElementById('attendance-chart-readout');
+  range.textContent = attendanceDay.format(start) + '–' + attendanceDay.format(end) +
+    ' · ' + recent.length + ' reported school days · INSIGHT';
+  bars.style.setProperty('--bar-count', recent.length);
+  let selected;
+  function showDay(button) {
+    readout.textContent = button.getAttribute('aria-label');
+  }
+  function selectDay(button) {
+    selected?.setAttribute('aria-pressed', 'false');
+    selected = button;
+    selected.setAttribute('aria-pressed', 'true');
+    showDay(button);
+  }
+  const tickStep = Math.ceil((recent.length - 1) / 4) || 1;
+  const buttons = recent.map((row, index) => {
+    const date = attendanceTimestamp(row.date);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chart-day';
+    button.setAttribute('aria-label', attendanceDate.format(date) + ' · ' + row.school + '% attendance');
+    button.setAttribute('aria-pressed', 'false');
+    button.style.setProperty('--rate', row.school + '%');
+    const track = document.createElement('span');
+    track.className = 'chart-track';
+    track.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('span');
+    fill.className = 'chart-fill';
+    const label = document.createElement('span');
+    label.className = 'chart-date';
+    label.setAttribute('aria-hidden', 'true');
+    const last = recent.length - 1;
+    if (index === 0 || index === last || (index % tickStep === 0 && index <= last - tickStep / 2)) {
+      label.textContent = attendanceDay.format(date);
+    }
+    track.append(fill);
+    button.append(track, label);
+    button.addEventListener('pointerenter', () => showDay(button));
+    button.addEventListener('pointerleave', () => showDay(selected));
+    button.addEventListener('focus', () => showDay(button));
+    button.addEventListener('blur', () => showDay(selected));
+    button.addEventListener('click', () => selectDay(button));
+    return button;
+  });
+  bars.replaceChildren(...buttons);
+  selectDay(buttons.at(-1));
+  document.getElementById('attendance-chart-layout').hidden = false;
+}
+
 async function updateDailyAttendance() {
   try {
     const response = await fetch('./index.html', {cache:'no-cache'});
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Attendance dashboard unavailable');
     const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const data = dashboard.getElementById('k478-daily-data');
-    if (!data) return;
+    showAttendanceChart(readAttendanceReports(dashboard, 'k478-insight-data'));
     const reportDate = document.getElementById('daily-attendance-date');
-    const report = JSON.parse(data.textContent).filter(row =>
-      /^\d{4}-\d{2}-\d{2}$/.test(row.date) && Number.isFinite(row.school) && Number.isFinite(row.city))
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    const report = readAttendanceReports(dashboard, 'k478-daily-data').filter(row => isAttendanceRate(row.city)).at(-1);
     if (!report || report.date < reportDate.dateTime) return;
-    const formattedDate = new Intl.DateTimeFormat('en-US', {
-      month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
-    }).format(new Date(report.date + 'T00:00:00Z'));
     reportDate.dateTime = report.date;
-    reportDate.textContent = formattedDate.replace(/^Dec /, 'Dec. ');
+    reportDate.textContent = attendanceDate.format(attendanceTimestamp(report.date)).replace(/^Dec /, 'Dec. ');
     document.getElementById('daily-attendance-rate').textContent = report.school.toFixed(2) + '%';
     document.getElementById('daily-attendance-city').textContent = report.city.toFixed(2) + '%';
   } catch {
-    // Keep the dated snapshot visible if the dashboard is temporarily unavailable.
+    showAttendanceChart([]);
   }
 }
 

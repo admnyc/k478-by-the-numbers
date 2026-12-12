@@ -98,7 +98,21 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
   .info { grid-template-columns:1fr }
   .section-heading { margin-top:18px }
 }
-@media(max-width:620px){.statistics-embed .metric{padding:9px 7px}.statistics-embed .card{padding:6px}.statistics-embed .metric :is(dt,.metric-detail,.attendance-source){font-size:12px;line-height:1.32}}
+.statistics-embed .statistics { padding:6px }
+.statistics-embed .metrics { align-content:start; gap:6px }
+.statistics-embed .metric { padding:7px 10px }
+.statistics-embed .metric .metric-value { font-size:1.55rem }
+.statistics-embed .metric :is(dt,.metric-detail,.attendance-source) { font-size:.8rem; line-height:1.26 }
+.statistics-embed .enrollment-metric { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; align-items:center }
+.statistics-embed .enrollment-metric .metric-value { grid-column:2; grid-row:1 / span 2 }
+.statistics-embed .enrollment-metric .metric-detail { grid-column:1 }
+.statistics-embed .chart-axis { height:86px }
+.statistics-embed .chart-day { grid-template-rows:86px 17px }
+@media(max-width:620px) {
+  .statistics-embed .enrollment-metric { display:block }
+  .statistics-embed .metric { padding:7px }
+}
+
 </style>
 </head>
 <body>
@@ -124,7 +138,7 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
           <dd class="metric-detail"><time id="daily-attendance-date" datetime="2026-12-03">Dec. 3, 2026</time> · Preliminary<br>NYCPS comparison <span id="daily-attendance-city">89.76%</span></dd>
           <dd class="attendance-source"><a href="https://www.k478.org/attendance" target="_blank" rel="noopener">View attendance trends and sources</a></dd>
         </div>
-        <div class="metric">
+        <div class="metric enrollment-metric">
           <dt>Current student enrollment</dt>
           <dd class="metric-value">419</dd>
           <dd class="metric-detail"><time datetime="2026-12-11">Dec. 11, 2026</time> · INSIGHT<br>Schoolwide roster</dd>

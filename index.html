@@ -118,11 +118,22 @@ body{margin:0;background:#f5f8fb}
     <div><h2 id="honors-heading">December Attendance Celebration</h2>
       <p><time datetime="2026-12-22">Tuesday, December 22, 2026</time> · Student Center</p>
       <p>Join us in celebrating Brooklyn Nexus Scholars with <strong>100% attendance in December</strong>!</p>
+      <div id="perfect-total" style="margin-top:14px;border-top:1px solid #ffffff55;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:inherit;gap:6px 14px">
+        <strong>Scholars with perfect December attendance</strong>
+        <output style="background:#fff3cc;color:#153451;padding:4px 12px;border-radius:8px;font-weight:750">Count pending verification</output>
+      </div>
     </div>
   </aside>
   <script>
   (() => {
     const card = document.getElementById('december-honors');
+    // Only a verified aggregate and the last school day included. Never store a roster here.
+    const decemberRecord = {count:null, throughDay:null};
+    const {count, throughDay} = decemberRecord;
+    if (Number.isInteger(count) && count >= 0 && Number.isInteger(throughDay) && throughDay >= 1 && throughDay <= 22) {
+      const badge = card.querySelector('#perfect-total output');
+      badge.textContent = count.toLocaleString('en-US') + (count === 1 ? ' scholar' : ' scholars') + ' · through Dec. ' + throughDay;
+    }
     const end = Date.parse('2026-12-23T00:00:00-05:00');
     function refresh() {
       const left = end - Date.now();

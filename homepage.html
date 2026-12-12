@@ -50,7 +50,11 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .statistics h2 { font-size:1.25rem }
 .attendance-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.65fr); gap:10px }
 .metrics { display:grid; grid-template-columns:1fr; gap:10px; margin:0 }
+.attendance-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; min-width:0 }
 .attendance-chart { margin:0 }
+.attendance-chart > a { display:inline-block; font-size:.75rem }
+.attendance-chart[data-source="public"] .chart-fill { background:#506d90 }
+.attendance-chart[data-source="public"] .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background:#294769 }
 .attendance-chart figcaption { font-weight:700; font-size:.95rem }
 .chart-range,.chart-readout { color:var(--muted); margin:2px 0; font-size:.8rem }
 .chart-readout { min-height:1.3em; font-variant-numeric:tabular-nums }
@@ -62,8 +66,6 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .chart-track { position:relative; align-self:stretch; border-bottom:1px solid #8aa7a2; background:linear-gradient(to bottom,#c6dbd6 1px,transparent 1px) 0 0 / 100% 50% }
 .chart-fill { position:absolute; z-index:1; inset:auto 17% 0; height:var(--rate); background:#2a8076; border-radius:3px 3px 0 0 }
 .chart-day:is(:hover,:focus-visible,[aria-pressed="true"]) .chart-fill { background-color:#0e4643 }
-.chart-day.is-preliminary .chart-fill { background-image:repeating-linear-gradient(135deg,transparent 0 4px,#fff8 4px 6px) }
-.chart-preliminary-label { color:var(--ink); font-weight:700 }
 .chart-day:focus-visible { outline:2px solid #975526; outline-offset:-2px }
 .chart-date { overflow:visible; white-space:nowrap; font-size:.68rem; line-height:17px; justify-self:center }
 .chart-day:first-child .chart-date { justify-self:start }
@@ -73,6 +75,11 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
 .metric dd { margin:0 }
 .metric .metric-value { color:var(--teal); font-size:clamp(1.65rem,4vw,2.25rem); line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums }
 .metric .metric-detail { margin:4px 0 0; color:var(--muted); font-size:.88rem }
+@media(max-width:820px) {
+  .attendance-layout { grid-template-columns:1fr }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:620px) { .attendance-charts { grid-template-columns:1fr } }
 @media(max-width:620px) {
   .attendance-layout { grid-template-columns:1fr; gap:6px }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
@@ -146,15 +153,27 @@ h1 { margin:0; font:700 clamp(2.25rem,5.4vw,4.2rem)/1.03 Georgia,serif; letter-s
           <dd class="metric-detail"><time datetime="2026-12-11">Dec. 11, 2026</time> · INSIGHT<br>Schoolwide roster</dd>
         </div>
       </dl>
-      <figure class="metric attendance-chart" aria-labelledby="attendance-chart-title">
-        <figcaption id="attendance-chart-title">Daily attendance · Last 30 days</figcaption>
-        <p class="chart-range" id="attendance-chart-range">Loading daily attendance…</p>
-        <div class="chart-layout" id="attendance-chart-layout" hidden>
-          <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-          <div class="chart-series" id="attendance-chart-bars"></div>
-        </div>
-        <p class="chart-readout" id="attendance-chart-readout" aria-live="polite"></p>
-      </figure>
+      <div class="attendance-charts">
+        <figure class="metric attendance-chart" data-source="insight" aria-labelledby="attendance-chart-title-insight">
+          <figcaption id="attendance-chart-title-insight">Daily attendance · INSIGHT</figcaption>
+          <p class="chart-range">Loading daily attendance…</p>
+          <div class="chart-layout" hidden>
+            <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+            <div class="chart-series"></div>
+          </div>
+          <p class="chart-readout" aria-live="polite"></p>
+        </figure>
+        <figure class="metric attendance-chart" data-source="public" aria-labelledby="attendance-chart-title-public">
+          <figcaption id="attendance-chart-title-public">Daily attendance · Public 4 p.m.</figcaption>
+          <p class="chart-range">Loading daily attendance…</p>
+          <div class="chart-layout" hidden>
+            <div class="chart-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+            <div class="chart-series"></div>
+          </div>
+          <p class="chart-readout" aria-live="polite"></p>
+          <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance <span aria-hidden="true">↗</span></a>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -222,27 +241,18 @@ function readAttendanceReports(dashboard, id) {
     isAttendanceRate(row.school)).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function showAttendanceChart(reports) {
-  const range = document.getElementById('attendance-chart-range');
-  const latest = reports.at(-1);
-  if (!latest) {
+function showAttendanceChart(figure, reports, start, end) {
+  const range = figure.querySelector('.chart-range');
+  const isPublic = figure.dataset.source === 'public';
+  const recent = reports.filter(row => attendanceTimestamp(row.date) >= start);
+  if (!recent.length) {
     range.textContent = 'Attendance history is currently unavailable.';
     return;
   }
-  const end = attendanceTimestamp(latest.date);
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 29);
-  const recent = reports.filter(row => attendanceTimestamp(row.date) >= start);
-  const bars = document.getElementById('attendance-chart-bars');
-  const readout = document.getElementById('attendance-chart-readout');
+  const bars = figure.querySelector('.chart-series');
+  const readout = figure.querySelector('.chart-readout');
   range.textContent = attendanceDay.format(start) + '–' + attendanceDay.format(end) +
-    ' · ' + recent.length + ' reported school days · INSIGHT';
-  if (recent.some(row => row.preliminary)) {
-    const legend = document.createElement('span');
-    legend.className = 'chart-preliminary-label';
-    legend.textContent = ' · * Preliminary';
-    range.append(legend);
-  }
+    ' · ' + recent.length + ' school days' + (isPublic ? ' · Preliminary' : '');
   bars.style.setProperty('--bar-count', recent.length);
   let selected;
   function showDay(button) {
@@ -260,10 +270,9 @@ function showAttendanceChart(reports) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'chart-day';
-    button.classList.toggle('is-preliminary', Boolean(row.preliminary));
-    const rate = row.preliminary ? row.school.toFixed(2) : row.school;
+    const rate = isPublic ? row.school.toFixed(2) : row.school;
     button.setAttribute('aria-label', attendanceDate.format(date) + ' · ' + rate + '% attendance' +
-      (row.preliminary ? ' · Preliminary' : ''));
+      (isPublic ? ' · Preliminary' : ''));
     button.setAttribute('aria-pressed', 'false');
     button.style.setProperty('--rate', row.school + '%');
     const track = document.createElement('span');
@@ -276,7 +285,7 @@ function showAttendanceChart(reports) {
     label.setAttribute('aria-hidden', 'true');
     const last = recent.length - 1;
     if (index === 0 || index === last || (index % tickStep === 0 && index <= last - tickStep / 2)) {
-      label.textContent = attendanceDay.format(date) + (row.preliminary ? '*' : '');
+      label.textContent = attendanceDay.format(date);
     }
     track.append(fill);
     button.append(track, label);
@@ -289,7 +298,7 @@ function showAttendanceChart(reports) {
   });
   bars.replaceChildren(...buttons);
   selectDay(buttons.at(-1));
-  document.getElementById('attendance-chart-layout').hidden = false;
+  figure.querySelector('.chart-layout').hidden = false;
 }
 
 async function updateDailyAttendance() {
@@ -299,9 +308,12 @@ async function updateDailyAttendance() {
     const dashboard = new DOMParser().parseFromString(await response.text(), 'text/html');
     const insight = readAttendanceReports(dashboard, 'k478-insight-data');
     const preliminary = readAttendanceReports(dashboard, 'k478-daily-data');
-    const latestInsightDate = insight.at(-1)?.date ?? '';
-    showAttendanceChart([...insight, ...preliminary.filter(row => row.date > latestInsightDate)
-      .map(row => ({...row, preliminary:true}))]);
+    const latestDate = [insight.at(-1)?.date, preliminary.at(-1)?.date].filter(Boolean).sort().at(-1);
+    const end = attendanceTimestamp(latestDate);
+    const start = new Date(end);
+    start.setUTCDate(start.getUTCDate() - 29);
+    showAttendanceChart(document.querySelector('.attendance-chart[data-source="insight"]'), insight, start, end);
+    showAttendanceChart(document.querySelector('.attendance-chart[data-source="public"]'), preliminary, start, end);
     const reportDate = document.getElementById('daily-attendance-date');
     const report = preliminary.filter(row => isAttendanceRate(row.city)).at(-1);
     if (!report || report.date < reportDate.dateTime) return;
@@ -310,7 +322,9 @@ async function updateDailyAttendance() {
     document.getElementById('daily-attendance-rate').textContent = report.school.toFixed(2) + '%';
     document.getElementById('daily-attendance-city').textContent = report.city.toFixed(2) + '%';
   } catch {
-    showAttendanceChart([]);
+    for (const range of document.querySelectorAll('.chart-range')) {
+      range.textContent = 'Attendance history is currently unavailable.';
+    }
   }
 }
 

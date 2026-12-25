@@ -25,6 +25,12 @@
 #k478-attendance :is(button,select,summary,a):focus-visible {outline:3px solid #14878b;outline-offset:3px}
 #k478-attendance .graph {display:grid;grid-template-columns:34px 1fr;--plot-height:150px;margin:.9rem 0 .7rem}
 #k478-attendance .axis {height:var(--plot-height);display:flex;flex-direction:column;justify-content:space-between;transform:translateY(-7px);font-size:.66rem;color:#405772}
+#k478-attendance .trend-column {position:relative;min-width:0;height:calc(var(--plot-height) + 24px)}
+#k478-attendance button.trend-day {display:block;width:100%;height:var(--plot-height);border:0;padding:0;border-radius:0;background:linear-gradient(to top,var(--ink,#457d9e) var(--rate),transparent var(--rate))}
+#k478-attendance button.trend-day[aria-pressed=true] {--ink:#ba550c}
+#k478-attendance .trend-date {position:absolute;white-space:nowrap;font-size:12px;left:50%;transform:translateX(-50%)}
+#k478-attendance .trend-column:first-child span {left:0;transform:none}
+#k478-attendance .trend-column:last-child:not(:first-child) span {left:auto;right:0;transform:none}
 #k478-attendance .bars {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;gap:4px;text-align:center;isolation:isolate}
 #k478-attendance .bars::before {content:"";position:absolute;inset:0 0 auto;height:var(--plot-height);border-block:1px solid #cbd8e3;background:linear-gradient(to bottom,transparent calc(50% - .5px),#dce5ed calc(50% - .5px),#dce5ed calc(50% + .5px),transparent calc(50% + .5px));z-index:-1}
 #k478-attendance .plot {height:var(--plot-height);position:relative;display:flex;align-items:flex-end;justify-content:center}
@@ -170,6 +176,7 @@ body{margin:0;background:#f5f8fb}
       <h2 id="k478-attendance-title">Attendance</h2>
       <div class="controls" role="group" aria-label="Attendance view">
         <button type="button" data-view="daily" aria-pressed="true">Daily</button>
+        <button type="button" data-view="trend" aria-pressed="false">Public 4 p.m.</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
         <button type="button" data-view="monthly" aria-pressed="false">Monthly</button>
         <button type="button" data-view="yearly" aria-pressed="false">Yearly</button>
@@ -322,7 +329,7 @@ body{margin:0;background:#f5f8fb}
 
   function renderAttendance(view) {
     attendanceView = view;
-    find('#k478-average-method').hidden = view === 'daily';
+    find('#k478-average-method').hidden = view === 'daily' || view === 'trend';
     const selected = days.get(reportDate.value);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     bars.replaceChildren();
@@ -331,6 +338,33 @@ body{margin:0;background:#f5f8fb}
     if (!selected) {
       title.textContent = 'Attendance data unavailable';
       note.textContent = 'A verified public snapshot will appear here when available.';
+      return;
+    }
+    if (view === 'trend') {
+      const rows = [...days.values()].filter(row => row.date <= selected.date).slice(0,16).reverse();
+      const stamp = row => formatDate(parseDate(row.date), {month:'short',day:'numeric'});
+      title.textContent = 'Public 4 p.m. · ' + rows.length + (rows.length === 1 ? ' school day' : ' school days') + ' through ' + stamp(selected);
+      const controls = [];
+      function inspect(row) {
+        controls.forEach((button,i) => button.setAttribute('aria-pressed', String(rows[i] === row)));
+        note.textContent = stamp(row) + ', ' + row.date.slice(0,4) + ' · Brooklyn Nexus ' + percent(row.school)
+          + (Number.isFinite(row.city) ? ' · NYCPS ' + percent(row.city) : '') + ' · Preliminary';
+      }
+      rows.forEach((row,i) => {
+        const column = element('div','trend-column');
+        const button = element('button','trend-day');
+        button.type = 'button';
+        button.title = stamp(row) + ' · ' + percent(row.school);
+        button.setAttribute('aria-label', button.title);
+        button.style.setProperty('--rate', row.school + '%');
+        button.addEventListener('click', () => inspect(row));
+        controls.push(button);
+        column.append(button);
+        if (i === 0 || (rows.length >= 6 && i === Math.floor(rows.length/2)) || (rows.length >= 2 && i === rows.length-1))
+          column.append(element('span','trend-date',stamp(row)));
+        bars.append(column);
+      });
+      inspect(selected);
       return;
     }
     if (view === 'daily') {

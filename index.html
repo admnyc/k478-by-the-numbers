@@ -108,6 +108,24 @@ body{margin:0;background:#f5f8fb}
  #school-profile [aria-labelledby="k478-compare"] table{font-size:clamp(10px,3.2vw,13px)}
  #k478-nav a{text-wrap:balance}
 }
+
+#k478-attendance .public-summary{display:none}
+#k478-attendance.show-public .metrics{display:none}
+#k478-attendance.show-public .panels{grid-template-columns:minmax(0,1fr)}
+#k478-attendance.show-public .chart:first-child{background:#f0f7f5;border-color:#bfdcd6}
+#k478-attendance.show-public [data-view=trend]{background:#00665f;color:white;border-color:#00665f}
+#k478-attendance.show-public .chart:first-child > [aria-live]{display:grid;grid-template-columns:36% minmax(0,1fr);column-gap:12px;align-items:center}
+#k478-attendance.show-public .public-summary{display:block;grid-area:1/1/5/2}
+#k478-attendance .public-summary strong{display:block;color:#00665f;font-size:clamp(38px,6vw,64px);line-height:1.25}
+#k478-attendance.show-public .chart:first-child :is(.source,.graph,.interpretation,#k478-chart-title){grid-column:2}
+#k478-attendance.show-public .chart:first-child .source{grid-row:4}
+#k478-attendance.show-public .chart:first-child .graph{--plot-height:clamp(160px,24vw,250px);grid-template-columns:minmax(0,1fr);margin:6px 0}
+#k478-attendance.show-public .chart:first-child :is(.axis,.interpretation h3,#k478-coverage){display:none}
+#k478-attendance.show-public .chart:first-child .interpretation{background:transparent;margin:0;padding:4px 0;border:0;font-weight:650}
+#k478-attendance.show-public .chart:first-child .bars{gap:2px}
+@media(max-width:680px){#k478-attendance.show-public .chart:first-child > [aria-live]{display:flex;flex-direction:column;align-items:stretch}
+#k478-attendance.show-public .public-summary{margin-top:12px}
+#k478-attendance.show-public .chart:first-child .source{order:5}}
 </style>
 <nav id="k478-nav" aria-label="K478 reports"><a href="#attendance">Attendance / Absenteeism</a><a href="#snapshot">School Snapshots / Survey</a></nav>
 <main id="school-profile" hidden>
@@ -171,7 +189,7 @@ body{margin:0;background:#f5f8fb}
     <div class="metric">
       <p>Daily attendance · Public 4 p.m.</p><strong id="public-rate"></strong><p id="public-date"></p>
     </div>
-    <div class="metric">
+    <div class="metric" data-rank>
       <p>Latest daily attendance rank</p>
       <strong>1,364 of 1,593</strong>
       <p class="note">Dec. 23, 2026 · All reporting schools across grade levels. The report listed 1,602 schools, including 9 without a numeric rate.</p>
@@ -183,8 +201,8 @@ body{margin:0;background:#f5f8fb}
     <section class="chart" aria-labelledby="k478-attendance-title">
       <h2 id="k478-attendance-title">Attendance</h2>
       <div class="controls" role="group" aria-label="Attendance view">
-        <button type="button" data-view="daily" aria-pressed="true">Daily</button>
-        <button type="button" data-view="trend" aria-pressed="false">Public 4 p.m.</button>
+        <button type="button" data-view="trend" aria-pressed="true">Public 4 p.m.</button>
+        <button type="button" data-view="daily" aria-pressed="false">Daily</button>
         <button type="button" data-view="weekly" aria-pressed="false">Weekly</button>
         <button type="button" data-view="monthly" aria-pressed="false">Monthly</button>
         <button type="button" data-view="yearly" aria-pressed="false">Yearly</button>
@@ -192,6 +210,7 @@ body{margin:0;background:#f5f8fb}
         <select id="k478-report-date"></select>
       </div>
       <div aria-live="polite">
+        <div class="public-summary"><b>Daily attendance</b><strong id="selected-rate"></strong><div id="selected-date"></div><div id="selected-city"></div></div>
         <h3 id="k478-chart-title"></h3>
         <div class="source" style="line-height:1.45;color:#405772">
           <div id="k478-public-note"><strong>Source</strong> · <a href="https://www.nycenet.edu/PublicApps/Attendance.aspx" target="_blank" rel="noopener">NYCPS Today’s Attendance</a><br>Preliminary reports as of 4 p.m. Eastern. The link opens the latest report.</div>
@@ -292,7 +311,7 @@ body{margin:0;background:#f5f8fb}
   const headcountNote = find('#k478-headcount-note');
   const years = find('#k478-year');
   const reportDate = find('#k478-report-date');
-  let attendanceView = 'daily';
+  let attendanceView = 'trend';
   const absenceBars = find('#k478-absence-bars');
   const gap = find('#k478-gap');
   const absenceChange = find('#k478-absence-change');
@@ -337,6 +356,11 @@ body{margin:0;background:#f5f8fb}
 
   function renderAttendance(view) {
     attendanceView = view;
+    root.classList.toggle('show-public',view === 'trend');
+    const metrics = find('.metrics');
+    const rankCard = find('[data-rank]');
+    if(view === 'trend') find('.panels').insertBefore(rankCard,find('[aria-labelledby="k478-absence-title"]'));
+    else metrics.append(rankCard);
     find('#k478-average-method').hidden = view === 'daily' || view === 'trend';
     const selected = days.get(reportDate.value);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -354,6 +378,9 @@ body{margin:0;background:#f5f8fb}
       title.textContent = 'Public 4 p.m. · ' + rows.length + (rows.length === 1 ? ' school day' : ' school days') + ' through ' + stamp(selected);
       const controls = [];
       function inspect(row) {
+        find('#selected-rate').textContent = percent(row.school);
+        find('#selected-date').textContent = stamp(row) + ', ' + row.date.slice(0,4) + ' · Preliminary';
+        find('#selected-city').textContent = Number.isFinite(row.city) ? 'NYCPS comparison ' + percent(row.city) : '';
         controls.forEach((button,i) => button.setAttribute('aria-pressed', String(rows[i] === row)));
         note.textContent = stamp(row) + ', ' + row.date.slice(0,4) + ' · Brooklyn Nexus ' + percent(row.school)
           + (Number.isFinite(row.city) ? ' · NYCPS ' + percent(row.city) : '') + ' · Preliminary';
